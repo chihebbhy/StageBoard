@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth.service';
-import { OfferService } from '../../core/data.services';
+import { ApplicationService, OfferService } from '../../core/data.services';
 import { Offer } from '../../core/models';
 import { DeadlinePipe, StipendPipe } from '../../shared/pipes';
 
@@ -37,6 +37,8 @@ import { DeadlinePipe, StipendPipe } from '../../shared/pipes';
           }
           @if (expired()) {
             <button mat-flat-button disabled>Candidatures closes</button>
+          } @else if (alreadyApplied()) {
+            <a mat-stroked-button routerLink="/applications">Déjà postulé · voir ma candidature</a>
           } @else if (auth.role() === 'STUDENT') {
             <a mat-flat-button [routerLink]="['/offers', offer.id, 'apply']">Postuler</a>
           } @else if (!auth.isLoggedIn()) {
@@ -65,6 +67,14 @@ export class OfferDetail {
     const offer = this.offer();
     return !!offer && this.offers.isExpired(offer);
   });
+  private readonly applications = inject(ApplicationService);
+  protected readonly alreadyApplied = computed(
+    () => this.auth.role() === 'STUDENT' && this.applications.items().some((a) => a.offerId === this.offer()?.id),
+  );
+
+  constructor() {
+    if (this.auth.role() === 'STUDENT') this.applications.load();
+  }
 
   /** Bound from the `:id` route parameter. */
   @Input() set id(value: string) {
