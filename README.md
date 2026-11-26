@@ -3,7 +3,7 @@
 Application web full stack permettant aux **entreprises** de publier des offres de stage et aux **étudiants** d'y postuler.
 Frontend **Angular 20** (Material), API REST **Node.js / Express** documentée avec **Swagger UI**, base **PostgreSQL** (Prisma), le tout conteneurisé avec **Docker**.
 
-![Liste des offres](docs/app-offres.png)
+![Liste des offres](docs/captures/app-offres.png)
 
 ## Fonctionnalités
 
