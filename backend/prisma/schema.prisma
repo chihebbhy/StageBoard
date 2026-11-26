@@ -1,0 +1,72 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  COMPANY
+  ADMIN
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  role         Role          @default(STUDENT)
+  company      Company?
+  applications Application[]
+  createdAt    DateTime      @default(now())
+}
+
+model Company {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  website     String?
+  city        String
+  ownerId     Int      @unique
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  offers      Offer[]
+  createdAt   DateTime @default(now())
+}
+
+model Offer {
+  id             Int           @id @default(autoincrement())
+  title          String
+  description    String
+  location       String
+  durationMonths Int
+  stipend        Int?
+  deadline       DateTime
+  companyId      Int
+  company        Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications   Application[]
+  createdAt      DateTime      @default(now())
+}
+
+model Application {
+  id          Int               @id @default(autoincrement())
+  coverLetter String
+  cvUrl       String
+  status      ApplicationStatus @default(PENDING)
+  studentId   Int
+  student     User              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  offerId     Int
+  offer       Offer             @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+
+  @@unique([studentId, offerId])
+}
