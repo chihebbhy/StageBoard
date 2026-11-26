@@ -104,8 +104,8 @@ npm start
 ## Tests
 
 ```bash
-cd frontend && npx ng test --watch=false --browsers=ChromeHeadless   # 15 tests (Jasmine/Karma)
-cd backend && npm test                                                # tests du validateur (node:test)
+cd frontend && npx ng test --watch=false --browsers=ChromeHeadless   # 16 tests (Jasmine/Karma)
+cd backend && npm test                                                # 12 tests node:test (règles d'accès : nécessite l'API lancée)
 ```
 
 Sans Chrome installé, pointer `CHROME_BIN` vers Edge ou Chromium.
@@ -132,7 +132,7 @@ Sans Chrome installé, pointer `CHROME_BIN` vers Edge ou Chromium.
 │       ├── core/             # modèles, services, guards, interceptors
 │       ├── shared/           # composants réutilisables, pipes, validateurs
 │       └── pages/            # pages routées (auth, offers, companies, applications)
-├── docs/                     # captures d'écran
+├── docs/                     # cahier des charges, conception, maquettes, démo
 ├── rapport/                  # rapport PDF
 └── presentation/             # support de soutenance
 ```
@@ -142,6 +142,18 @@ Sans Chrome installé, pointer `CHROME_BIN` vers Edge ou Chromium.
 - Le frontend appelle `/api` en relatif : en production Nginx relaie vers le conteneur `api`, en développement `proxy.conf.json` relaie vers `localhost:3000`. Pas de CORS ni d'URL codée en dur.
 - Les règles d'accès (propriétaire / rôle) sont vérifiées **côté API** ; les guards et l'affichage conditionnel côté Angular servent seulement à l'ergonomie.
 - Mots de passe hachés avec bcrypt, authentification sans état par JWT.
+
+## Documentation
+
+| Document | Contenu |
+|----------|---------|
+| [Cahier des charges](docs/cahier-des-charges.md) | Acteurs, besoins, règles de gestion |
+| [Conception](docs/conception.md) | Architecture, modèle de données, cas d'utilisation, séquence, routes |
+| [Maquettes](docs/maquettes.md) | Captures de tous les écrans |
+| [Scénario de démo](docs/demo.md) | Déroulé de la soutenance |
+| [Mise en place GitHub](docs/github.md) | Dépôt, Kanban, Issues, Pull Requests |
+| Rapport | `rapport/rapport.pdf` (source HTML, export : `./scripts/export-pdf.sh`) |
+| Présentation | `presentation/presentation.pdf` |
 
 ## Organisation Git
 
