@@ -1,7 +1,6 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth.service';
 import { CompanyService, OfferService } from '../../core/data.services';
@@ -10,31 +9,37 @@ import { OfferCard } from '../../shared/offer-card';
 
 @Component({
   selector: 'app-company-detail',
-  imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule, OfferCard],
+  imports: [RouterLink, MatButtonModule, MatIconModule, OfferCard],
   template: `
     @if (company(); as company) {
-      <mat-card appearance="outlined">
-        <mat-card-header>
-          <mat-icon mat-card-avatar>apartment</mat-icon>
-          <mat-card-title>{{ company.name }}</mat-card-title>
-          <mat-card-subtitle>{{ company.city }}</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          @if (company.description) { <p>{{ company.description }}</p> }
-          @if (company.website) {
-            <p><a [href]="company.website" target="_blank" rel="noopener">{{ company.website }}</a></p>
+      <article class="panel banner">
+        <div class="banner-strip"></div>
+        <div class="banner-body">
+          <span class="avatar lg" aria-hidden="true">{{ company.name[0] }}</span>
+          <div class="banner-titles">
+            <h1>{{ company.name }}</h1>
+            <p>
+              {{ company.city }}
+              @if (company.website) {
+                · <a [href]="company.website" target="_blank" rel="noopener">{{ company.website }}</a>
+              }
+            </p>
+          </div>
+          @if (auth.canManage(company.ownerId)) {
+            <span class="banner-actions">
+              <a mat-stroked-button [routerLink]="['/companies', company.id, 'edit']"><mat-icon>edit</mat-icon> Modifier</a>
+              <button mat-button class="danger" (click)="removeCompany(company)">Supprimer</button>
+            </span>
           }
-        </mat-card-content>
-        @if (auth.canManage(company.ownerId)) {
-          <mat-card-actions align="end">
-            <a mat-button [routerLink]="['/companies', company.id, 'edit']">Modifier</a>
-            <button mat-button class="danger" (click)="removeCompany(company)">Supprimer</button>
-          </mat-card-actions>
-        }
-      </mat-card>
+        </div>
+        @if (company.description) { <p class="about">{{ company.description }}</p> }
+      </article>
 
-      <div class="page-header" style="margin-top: 24px">
-        <h1>Offres de {{ company.name }}</h1>
+      <div class="page-header" style="margin-top: 32px">
+        <div>
+          <h1>Offres de {{ company.name }}</h1>
+          <p>{{ offers().length }} offre(s) publiée(s)</p>
+        </div>
         @if (auth.user()?.id === company.ownerId) {
           <a mat-flat-button routerLink="/offers/new"><mat-icon>add</mat-icon> Nouvelle offre</a>
         }
@@ -43,13 +48,14 @@ import { OfferCard } from '../../shared/offer-card';
         @for (offer of offers(); track offer.id) {
           <app-offer-card [offer]="offer" [canManage]="auth.canManage(company.ownerId)" (remove)="removeOffer($event)" />
         } @empty {
-          <p class="empty">Aucune offre publiée pour le moment.</p>
+          <div class="empty"><mat-icon>work_off</mat-icon><p>Aucune offre publiée pour le moment.</p></div>
         }
       </div>
     } @else if (notFound()) {
-      <p class="empty">Cette entreprise n'existe pas.</p>
+      <div class="empty"><mat-icon>domain_disabled</mat-icon><p>Cette entreprise n'existe pas.</p></div>
     }
   `,
+  styles: `.about { margin: 0; padding: 0 28px 24px; line-height: 1.65; color: #344054; white-space: pre-line; }`,
 })
 export class CompanyDetail {
   protected readonly auth = inject(AuthService);

@@ -2,7 +2,6 @@ import { Component, Input, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth.service';
 import { ApplicationService, OfferService } from '../../core/data.services';
@@ -11,26 +10,30 @@ import { DeadlinePipe, StipendPipe } from '../../shared/pipes';
 
 @Component({
   selector: 'app-offer-detail',
-  imports: [RouterLink, DatePipe, MatButtonModule, MatCardModule, MatIconModule, DeadlinePipe, StipendPipe],
+  imports: [RouterLink, DatePipe, MatButtonModule, MatIconModule, DeadlinePipe, StipendPipe],
   template: `
     @if (offer(); as offer) {
-      <mat-card appearance="outlined">
-        <mat-card-header>
-          <mat-card-title>{{ offer.title }}</mat-card-title>
-          <mat-card-subtitle>
-            <a [routerLink]="['/companies', offer.companyId]">{{ offer.company?.name }}</a> · {{ offer.location }}
-          </mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <ul class="facts">
-            <li><mat-icon>schedule</mat-icon> Durée : {{ offer.durationMonths }} mois</li>
-            <li><mat-icon>payments</mat-icon> Gratification : {{ offer.stipend | stipend }}</li>
-            <li><mat-icon>event</mat-icon> Date limite : {{ offer.deadline | date: 'longDate' }} ({{ offer.deadline | deadline }})</li>
-          </ul>
-          <p class="description">{{ offer.description }}</p>
-        </mat-card-content>
-        <mat-card-actions align="end">
-          <a mat-button routerLink="/offers">Retour</a>
+      <a mat-button routerLink="/offers" class="back"><mat-icon>arrow_back</mat-icon> Toutes les offres</a>
+      <article class="panel banner">
+        <div class="banner-strip"></div>
+        <div class="banner-body">
+          <span class="avatar lg" aria-hidden="true">{{ offer.company?.name?.[0] }}</span>
+          <div class="banner-titles">
+            <h1>{{ offer.title }}</h1>
+            <p><a [routerLink]="['/companies', offer.companyId]">{{ offer.company?.name }}</a> · {{ offer.location }}</p>
+          </div>
+        </div>
+        <div class="facts">
+          <div><mat-icon>schedule</mat-icon><span>Durée</span><strong>{{ offer.durationMonths }} mois</strong></div>
+          <div><mat-icon>payments</mat-icon><span>Gratification</span><strong>{{ offer.stipend | stipend }}</strong></div>
+          <div>
+            <mat-icon>event</mat-icon><span>Date limite</span>
+            <strong>{{ offer.deadline | date: 'longDate' }}</strong><small>{{ offer.deadline | deadline }}</small>
+          </div>
+        </div>
+        <h2>Description de la mission</h2>
+        <p class="description">{{ offer.description }}</p>
+        <div class="actions">
           @if (auth.canManage(offer.company?.ownerId)) {
             <a mat-button [routerLink]="['/offers', offer.id, 'edit']">Modifier</a>
             <button mat-button class="danger" (click)="remove(offer)">Supprimer</button>
@@ -44,16 +47,24 @@ import { DeadlinePipe, StipendPipe } from '../../shared/pipes';
           } @else if (!auth.isLoggedIn()) {
             <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: '/offers/' + offer.id }">Se connecter pour postuler</a>
           }
-        </mat-card-actions>
-      </mat-card>
+        </div>
+      </article>
     } @else if (notFound()) {
-      <p class="empty">Cette offre n'existe pas ou a été supprimée.</p>
+      <div class="empty"><mat-icon>search_off</mat-icon><p>Cette offre n'existe pas ou a été supprimée.</p></div>
     }
   `,
   styles: `
-    .facts { list-style: none; padding: 0; display: grid; gap: 8px; }
-    .facts li { display: flex; align-items: center; gap: 8px; }
-    .description { white-space: pre-line; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 28px 8px; }
+    .facts div {
+      display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center;
+      background: #f8f9fc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .facts mat-icon { grid-row: span 3; color: var(--mat-sys-primary); }
+    .facts span { color: var(--muted); font-size: 12.5px; }
+    .facts small { color: var(--muted); }
+    h2 { margin: 24px 28px 8px; font-size: 17px; }
+    .description { margin: 0 28px; white-space: pre-line; line-height: 1.65; color: #344054; }
+    .actions { padding: 20px 28px 24px; }
   `,
 })
 export class OfferDetail {

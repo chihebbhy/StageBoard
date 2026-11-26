@@ -1,7 +1,6 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,16 +12,13 @@ import { URL_PATTERN } from '../../shared/validators';
 /** Used for /offers/:offerId/apply (create) and /applications/:applicationId/edit (update). */
 @Component({
   selector: 'app-application-form',
-  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
-    <mat-card class="form-card" appearance="outlined">
-      <mat-card-header>
-        <mat-card-title>{{ applicationId() ? 'Modifier ma candidature' : 'Postuler' }}</mat-card-title>
+    <section class="panel form-card">
+        <h1>{{ applicationId() ? 'Modifier ma candidature' : 'Postuler' }}</h1>
         @if (offer(); as offer) {
-          <mat-card-subtitle>{{ offer.title }} — {{ offer.company?.name }}</mat-card-subtitle>
+          <p class="subtitle">{{ offer.title }} — {{ offer.company?.name }}</p>
         }
-      </mat-card-header>
-      <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="submit()" class="form">
           <mat-form-field>
             <mat-label>Lettre de motivation</mat-label>
@@ -45,8 +41,7 @@ import { URL_PATTERN } from '../../shared/validators';
             </button>
           </div>
         </form>
-      </mat-card-content>
-    </mat-card>
+    </section>
   `,
 })
 export class ApplicationForm {

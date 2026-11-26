@@ -20,7 +20,10 @@ import { StatusChip } from '../../shared/status-chip';
   ],
   template: `
     <div class="page-header">
-      <h1>{{ auth.role() === 'STUDENT' ? 'Mes candidatures' : 'Candidatures reçues' }}</h1>
+      <div>
+        <h1>{{ auth.role() === 'STUDENT' ? 'Mes candidatures' : 'Candidatures reçues' }}</h1>
+        <p>{{ auth.role() === 'STUDENT' ? "Suivez l'avancement de vos candidatures." : 'Acceptez ou refusez les candidatures à vos offres.' }}</p>
+      </div>
       <mat-button-toggle-group [value]="filter()" (change)="filter.set($event.value)" aria-label="Filtrer par statut">
         <mat-button-toggle value="ALL">Toutes ({{ applications.items().length }})</mat-button-toggle>
         <mat-button-toggle value="PENDING">En attente</mat-button-toggle>
@@ -31,7 +34,7 @@ import { StatusChip } from '../../shared/status-chip';
 
     @if (applications.loading()) { <mat-progress-bar mode="indeterminate" /> }
 
-    <div class="table-wrap">
+    <div class="panel table-wrap">
       <table mat-table [dataSource]="filtered()">
         <ng-container matColumnDef="offer">
           <th mat-header-cell *matHeaderCellDef>Offre</th>
@@ -84,11 +87,13 @@ import { StatusChip } from '../../shared/status-chip';
       </table>
     </div>
     @if (!applications.loading() && filtered().length === 0) {
-      <p class="empty">Aucune candidature.</p>
+      <div class="empty"><mat-icon>inbox</mat-icon><p>Aucune candidature.</p></div>
     }
   `,
   styles: `
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; padding: 0; }
+    table { background: transparent; }
+    .sub { margin-top: 2px; }
     .sub { font-size: 12px; color: var(--mat-sys-on-surface-variant); }
     .row-actions { white-space: nowrap; text-align: right; }
   `,

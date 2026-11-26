@@ -1,7 +1,6 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,13 +10,11 @@ import { URL_PATTERN } from '../../shared/validators';
 
 @Component({
   selector: 'app-company-form',
-  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
-    <mat-card class="form-card" appearance="outlined">
-      <mat-card-header>
-        <mat-card-title>{{ companyId() ? "Modifier l'entreprise" : 'Créer le profil de mon entreprise' }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
+    <section class="panel form-card">
+        <h1>{{ companyId() ? "Modifier l'entreprise" : 'Créer le profil de mon entreprise' }}</h1>
+        <p class="subtitle">Ces informations sont visibles par tous les étudiants.</p>
         <form [formGroup]="form" (ngSubmit)="submit()" class="form">
           <div class="row">
             <mat-form-field>
@@ -46,8 +43,7 @@ import { URL_PATTERN } from '../../shared/validators';
             <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">Enregistrer</button>
           </div>
         </form>
-      </mat-card-content>
-    </mat-card>
+    </section>
   `,
 })
 export class CompanyForm {

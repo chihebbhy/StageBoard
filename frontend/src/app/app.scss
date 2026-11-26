@@ -1,32 +1,94 @@
-.toolbar {
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
   position: sticky;
   top: 0;
   z-index: 10;
-  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
   flex-wrap: wrap;
-  height: auto;
-  min-height: 64px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: inherit;
+  gap: 10px;
+  color: #101828;
   text-decoration: none;
-  font-weight: 600;
-  margin-right: 16px;
+  font-size: 19px;
+  letter-spacing: -0.02em;
 }
-
-.active {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+.brand strong { color: var(--mat-sys-primary); }
+.logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--brand-gradient);
+  color: #fff;
 }
+.logo mat-icon { font-size: 20px; width: 20px; height: 20px; }
 
-.spacer {
-  flex: 1;
-}
-
-.user {
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #344054;
+  text-decoration: none;
+  font-weight: 500;
   font-size: 14px;
-  opacity: 0.85;
+  transition: background 0.15s;
+}
+.nav a:hover { background: #f0f3f9; }
+.nav a.active { background: #e8effd; color: var(--mat-sys-primary); }
+
+.spacer { flex: 1; }
+
+.user { display: flex; align-items: center; gap: 10px; }
+.user-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e8effd;
+  color: var(--mat-sys-primary);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.user-text { display: flex; flex-direction: column; line-height: 1.2; }
+.user-name { font-weight: 600; font-size: 14px; }
+.user-role { font-size: 12px; color: var(--muted); }
+
+main { flex: 1; width: 100%; box-sizing: border-box; }
+
+.footer {
+  border-top: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.footer-links { display: flex; gap: 16px; }
+.footer a { color: var(--muted); text-decoration: none; }
+.footer a:hover { color: var(--mat-sys-primary); }
+
+@media (max-width: 720px) {
+  .topbar-inner { gap: 10px; }
+  .user-text { display: none; }
 }

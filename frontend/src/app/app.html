@@ -1,31 +1,54 @@
-<mat-toolbar color="primary" class="toolbar">
-  <a routerLink="/offers" class="brand"><mat-icon>work</mat-icon> StageBoard</a>
-  <nav>
-    <a mat-button routerLink="/offers" routerLinkActive="active">Offres</a>
-    <a mat-button routerLink="/companies" routerLinkActive="active">Entreprises</a>
-    @if (auth.isLoggedIn()) {
-      <a mat-button routerLink="/applications" routerLinkActive="active">
-        {{ auth.role() === 'STUDENT' ? 'Mes candidatures' : 'Candidatures' }}
-      </a>
-    }
-    @if (auth.role() === 'COMPANY') {
-      @if (auth.user()?.company; as company) {
-        <a mat-button [routerLink]="['/companies', company.id]">Mon entreprise</a>
-      } @else {
-        <a mat-button routerLink="/companies/new">Créer mon entreprise</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a routerLink="/offers" class="brand" aria-label="StageBoard, accueil">
+      <span class="logo"><mat-icon>work</mat-icon></span>
+      <span>Stage<strong>Board</strong></span>
+    </a>
+
+    <nav class="nav">
+      <a routerLink="/offers" routerLinkActive="active">Offres</a>
+      <a routerLink="/companies" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Entreprises</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/applications" routerLinkActive="active">
+          {{ auth.role() === 'STUDENT' ? 'Mes candidatures' : 'Candidatures' }}
+        </a>
       }
+      @if (auth.role() === 'COMPANY') {
+        @if (auth.user()?.company; as company) {
+          <a [routerLink]="['/companies', company.id]" routerLinkActive="active">Mon entreprise</a>
+        } @else {
+          <a routerLink="/companies/new" routerLinkActive="active">Créer mon entreprise</a>
+        }
+      }
+    </nav>
+
+    <span class="spacer"></span>
+
+    @if (auth.user(); as user) {
+      <div class="user">
+        <span class="user-avatar">{{ user.name[0] }}</span>
+        <span class="user-text">
+          <span class="user-name">{{ user.name }}</span>
+          <span class="user-role">{{ roleLabels[user.role] }}</span>
+        </span>
+        <button mat-icon-button (click)="auth.logout()" aria-label="Se déconnecter"><mat-icon>logout</mat-icon></button>
+      </div>
+    } @else {
+      <a mat-button routerLink="/login">Connexion</a>
+      <a mat-flat-button routerLink="/register">Inscription</a>
     }
-  </nav>
-  <span class="spacer"></span>
-  @if (auth.user(); as user) {
-    <span class="user">{{ user.name }} · {{ user.role }}</span>
-    <button mat-icon-button (click)="auth.logout()" aria-label="Se déconnecter"><mat-icon>logout</mat-icon></button>
-  } @else {
-    <a mat-button routerLink="/login">Connexion</a>
-    <a mat-stroked-button routerLink="/register">Inscription</a>
-  }
-</mat-toolbar>
+  </div>
+</header>
 
 <main class="container">
   <router-outlet />
 </main>
+
+<footer class="footer">
+  <span>© 2026 StageBoard — la plateforme des stages</span>
+  <span class="footer-links">
+    <a routerLink="/offers">Offres</a>
+    <a routerLink="/companies">Entreprises</a>
+    <a href="/api-docs/" target="_blank" rel="noopener">API</a>
+  </span>
+</footer>
