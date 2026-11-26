@@ -55,7 +55,7 @@ import { OfferCard } from '../../shared/offer-card';
       <div class="empty"><mat-icon>domain_disabled</mat-icon><p>Cette entreprise n'existe pas.</p></div>
     }
   `,
-  styles: `.about { margin: 0; padding: 0 28px 24px; line-height: 1.65; color: #344054; white-space: pre-line; }`,
+  styles: `.about { margin: 0; padding: 0 28px 24px; line-height: 1.65; color: var(--text-2); white-space: pre-line; }`,
 })
 export class CompanyDetail {
   protected readonly auth = inject(AuthService);

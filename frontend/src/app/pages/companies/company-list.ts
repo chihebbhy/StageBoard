@@ -46,7 +46,7 @@ import { CompanyService } from '../../core/data.services';
   styles: `
     .card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; color: inherit; text-decoration: none; }
     .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-    .info strong { font-size: 16px; color: #101828; }
+    .info strong { font-size: 16px; color: var(--text); }
     .muted { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); font-size: 13.5px; }
     .muted mat-icon { font-size: 16px; width: 16px; height: 16px; }
   `,

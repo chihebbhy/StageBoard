@@ -24,6 +24,11 @@
 
     <span class="spacer"></span>
 
+    <button mat-icon-button class="theme-toggle" (click)="toggleTheme()"
+      [attr.aria-label]="dark() ? 'Passer en mode clair' : 'Passer en mode sombre'">
+      <mat-icon>{{ dark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
     @if (auth.user(); as user) {
       <div class="user">
         <span class="user-avatar">{{ user.name[0] }}</span>

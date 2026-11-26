@@ -67,6 +67,12 @@ test('access rules', { skip: !up && `API not reachable at ${BASE}` }, async (t) 
     assert.equal(accepted.body.status, 'ACCEPTED');
   });
 
+  await t.test('the decision is final', async () => {
+    assert.equal((await call('PUT', `/applications/${app.body.id}`, companyA, { status: 'REJECTED' })).status, 400);
+    assert.equal((await call('PUT', `/applications/${app.body.id}`, admin, { status: 'PENDING' })).status, 400);
+    assert.equal((await call('GET', `/applications/${app.body.id}`, companyA)).body.status, 'ACCEPTED');
+  });
+
   await t.test('a processed application can no longer be edited by the student', async () => {
     assert.equal((await call('PUT', `/applications/${app.body.id}`, student, { coverLetter: 'Changée' })).status, 400);
   });

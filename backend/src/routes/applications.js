@@ -43,7 +43,7 @@ router.post('/', requireRole('STUDENT'), async (req, res) => {
   res.status(201).json(app);
 });
 
-// Students edit their own pending application; the company (or an admin) changes its status.
+// Students edit their own pending application; the company (or an admin) decides once: PENDING -> ACCEPTED | REJECTED.
 router.put('/:id', async (req, res) => {
   const id = idParam(req);
   const app = await findApplication(id, req.user);
@@ -52,7 +52,8 @@ router.put('/:id', async (req, res) => {
     if (app.status !== 'PENDING') throw new HttpError(400, 'Une candidature traitée ne peut plus être modifiée');
     data = pick(req.body, { coverLetter: 'string', cvUrl: 'url' }, true);
   } else {
-    data = pick(req.body, { status: ['PENDING', 'ACCEPTED', 'REJECTED'] });
+    if (app.status !== 'PENDING') throw new HttpError(400, 'Cette candidature a déjà été traitée');
+    data = pick(req.body, { status: ['ACCEPTED', 'REJECTED'] });
   }
   res.json(await prisma.application.update({ where: { id }, data, include }));
 });

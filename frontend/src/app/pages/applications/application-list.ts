@@ -73,8 +73,12 @@ import { StatusChip } from '../../shared/status-chip';
                 <button mat-icon-button (click)="remove(a)" matTooltip="Retirer" aria-label="Retirer"><mat-icon>delete</mat-icon></button>
               }
               @case ('COMPANY') {
-                <button mat-button (click)="setStatus(a, 'ACCEPTED')" [disabled]="a.status === 'ACCEPTED'">Accepter</button>
-                <button mat-button class="danger" (click)="setStatus(a, 'REJECTED')" [disabled]="a.status === 'REJECTED'">Refuser</button>
+                @if (a.status === 'PENDING') {
+                  <button mat-flat-button (click)="setStatus(a, 'ACCEPTED')">Accepter</button>
+                  <button mat-stroked-button class="danger" (click)="setStatus(a, 'REJECTED')">Refuser</button>
+                } @else {
+                  <span class="decided">Décision envoyée</span>
+                }
               }
               @case ('ADMIN') {
                 <button mat-icon-button (click)="remove(a)" matTooltip="Supprimer" aria-label="Supprimer"><mat-icon>delete</mat-icon></button>
@@ -93,9 +97,13 @@ import { StatusChip } from '../../shared/status-chip';
   styles: `
     .table-wrap { overflow-x: auto; padding: 0; }
     table { background: transparent; }
-    .sub { margin-top: 2px; }
-    .sub { font-size: 12px; color: var(--mat-sys-on-surface-variant); }
-    .row-actions { white-space: nowrap; text-align: right; }
+    .sub { margin-top: 2px; font-size: 12px; color: var(--mat-sys-on-surface-variant); }
+    .row-actions, .mat-column-documents, .mat-column-date { white-space: nowrap; }
+    .row-actions { text-align: right; }
+    .mat-column-offer { min-width: 220px; }
+    .row-actions button + button { margin-left: 8px; }
+    .decided { color: var(--muted); font-size: 13px; }
+    mat-button-toggle-group { max-width: 100%; overflow-x: auto; }
   `,
 })
 export class ApplicationList {
@@ -118,6 +126,8 @@ export class ApplicationList {
   }
 
   setStatus(application: Application, status: ApplicationStatus): void {
+    const verb = status === 'ACCEPTED' ? 'Accepter' : 'Refuser';
+    if (!confirm(`${verb} la candidature de ${application.student?.name} ? Cette décision est définitive.`)) return;
     this.applications.update(application.id, { status }).subscribe();
   }
 

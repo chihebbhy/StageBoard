@@ -25,6 +25,14 @@ const DAY = 24 * 3600 * 1000;
             <div class="company">{{ offer.location }}</div>
           }
         </div>
+        @if (canManage) {
+          <span class="manage">
+            <a mat-icon-button [routerLink]="['/offers', offer.id, 'edit']" aria-label="Modifier l'offre"><mat-icon>edit</mat-icon></a>
+            <button mat-icon-button type="button" class="remove" (click)="remove.emit(offer)" aria-label="Supprimer l'offre">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </span>
+        }
       </div>
 
       <div class="tags">
@@ -40,12 +48,6 @@ const DAY = 24 * 3600 * 1000;
           <span class="count"><mat-icon>group</mat-icon>{{ offer._count.applications }} candidature(s)</span>
         }
         <span class="spacer"></span>
-        @if (canManage) {
-          <a mat-icon-button [routerLink]="['/offers', offer.id, 'edit']" aria-label="Modifier l'offre"><mat-icon>edit</mat-icon></a>
-          <button mat-icon-button type="button" class="remove" (click)="remove.emit(offer)" aria-label="Supprimer l'offre">
-            <mat-icon>delete</mat-icon>
-          </button>
-        }
         <a mat-flat-button [routerLink]="['/offers', offer.id]">Voir l'offre</a>
       </div>
     </article>
@@ -53,16 +55,18 @@ const DAY = 24 * 3600 * 1000;
   styles: `
     .card { height: 100%; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
     .head { display: flex; gap: 14px; align-items: flex-start; }
-    .titles { min-width: 0; }
-    .title { display: block; color: #101828; font-size: 17px; font-weight: 600; line-height: 1.35; text-decoration: none; }
+    .titles { min-width: 0; flex: 1; }
+    .manage { display: flex; margin: -8px -10px 0 0; color: var(--muted); }
+    .foot a { white-space: nowrap; }
+    .title { display: block; color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.35; text-decoration: none; }
     .title:hover { color: var(--mat-sys-primary); }
     .company { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
     .excerpt {
-      margin: 0; flex: 1; color: #475467; font-size: 14px; line-height: 1.5;
+      margin: 0; flex: 1; color: var(--text-3); font-size: 14px; line-height: 1.5;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .foot { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .count { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; }
+    .count { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; }
     .count mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .spacer { flex: 1; }
     .remove { color: var(--mat-sys-error); }

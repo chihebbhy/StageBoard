@@ -57,15 +57,15 @@ import { OfferCard } from '../../shared/offer-card';
       margin-bottom: 32px;
       box-shadow: var(--shadow-md);
     }
-    .hero h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.03em; }
+    .hero h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
     .hero p { margin: 10px 0 24px; font-size: 16px; opacity: 0.9; }
     .search {
       display: flex; align-items: center; gap: 10px; max-width: 620px;
-      background: #fff; color: #344054; border-radius: 14px; padding: 0 16px; height: 54px;
+      background: var(--surface); color: var(--text-2); border-radius: 14px; padding: 0 16px; height: 54px;
       box-shadow: 0 10px 30px rgba(11, 30, 80, 0.25);
     }
     .search:focus-within { outline: 3px solid rgba(255, 255, 255, 0.6); }
-    .search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 16px; background: transparent; color: #101828; min-width: 0; }
+    .search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 16px; background: transparent; color: var(--text); min-width: 0; }
     .stats { display: flex; gap: 28px; margin-top: 22px; font-size: 14px; opacity: 0.95; flex-wrap: wrap; }
     .stats strong { font-size: 20px; margin-right: 4px; }
     @media (max-width: 600px) { .hero { padding: 28px 20px; border-radius: 18px; } }

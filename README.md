@@ -11,10 +11,12 @@ Frontend **Angular 20** (Material), API REST **Node.js / Express** documentée a
 |------|---------------------|
 | Visiteur | Consulter et rechercher les offres et les entreprises |
 | **STUDENT** | Postuler (lettre de motivation + lien CV), modifier une candidature en attente, la retirer, suivre son statut |
-| **COMPANY** | Créer le profil de son entreprise, publier / modifier / supprimer ses offres, accepter ou refuser les candidatures reçues |
+| **COMPANY** | Créer le profil de son entreprise, publier / modifier / supprimer ses offres, accepter ou refuser les candidatures reçues (décision définitive) |
 | **ADMIN** | Tous les droits sur toutes les ressources |
 
 Entités (CRUD complet) : **Company**, **Offer**, **Application** (+ **User** pour l'authentification).
+
+Interface responsive avec **mode sombre** (bouton dans la barre du haut ; suit le réglage du système par défaut, choix mémorisé).
 
 ## Prérequis
 

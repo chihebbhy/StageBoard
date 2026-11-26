@@ -127,7 +127,7 @@ export const openapi = {
       },
       ApplicationUpdate: {
         type: 'object',
-        description: "L'étudiant propriétaire peut modifier `coverLetter`/`cvUrl` tant que la candidature est PENDING. L'entreprise (ou un admin) envoie uniquement `status`.",
+        description: "L'étudiant propriétaire peut modifier `coverLetter`/`cvUrl` tant que la candidature est PENDING. L'entreprise (ou un admin) envoie uniquement `status` (`ACCEPTED` ou `REJECTED`) ; la décision est définitive : une candidature déjà traitée renvoie 400.",
         properties: {
           coverLetter: { type: 'string' },
           cvUrl: { type: 'string', format: 'uri' },

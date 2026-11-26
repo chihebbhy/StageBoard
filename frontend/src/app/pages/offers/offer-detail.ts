@@ -57,13 +57,13 @@ import { DeadlinePipe, StipendPipe } from '../../shared/pipes';
     .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 28px 8px; }
     .facts div {
       display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center;
-      background: #f8f9fc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
     }
     .facts mat-icon { grid-row: span 3; color: var(--mat-sys-primary); }
     .facts span { color: var(--muted); font-size: 12.5px; }
     .facts small { color: var(--muted); }
     h2 { margin: 24px 28px 8px; font-size: 17px; }
-    .description { margin: 0 28px; white-space: pre-line; line-height: 1.65; color: #344054; }
+    .description { margin: 0 28px; white-space: pre-line; line-height: 1.65; color: var(--text-2); }
     .actions { padding: 20px 28px 24px; }
   `,
 })

@@ -4,7 +4,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
@@ -23,7 +23,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #101828;
+  color: var(--text);
   text-decoration: none;
   font-size: 19px;
   letter-spacing: -0.02em;
@@ -44,16 +44,17 @@
 .nav a {
   padding: 8px 14px;
   border-radius: 999px;
-  color: #344054;
+  color: var(--text-2);
   text-decoration: none;
   font-weight: 500;
   font-size: 14px;
   transition: background 0.15s;
 }
-.nav a:hover { background: #f0f3f9; }
-.nav a.active { background: #e8effd; color: var(--mat-sys-primary); }
+.nav a:hover { background: var(--hover); }
+.nav a.active { background: var(--accent-soft); color: var(--mat-sys-primary); }
 
 .spacer { flex: 1; }
+.theme-toggle { color: var(--muted); }
 
 .user { display: flex; align-items: center; gap: 10px; }
 .user-avatar {
@@ -62,7 +63,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #e8effd;
+  background: var(--accent-soft);
   color: var(--mat-sys-primary);
   font-weight: 700;
   text-transform: uppercase;
@@ -75,7 +76,7 @@ main { flex: 1; width: 100%; box-sizing: border-box; }
 
 .footer {
   border-top: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
   color: var(--muted);
   font-size: 13px;
   padding: 18px 20px;
@@ -91,4 +92,6 @@ main { flex: 1; width: 100%; box-sizing: border-box; }
 @media (max-width: 720px) {
   .topbar-inner { gap: 10px; }
   .user-text { display: none; }
+  // Brand and account controls on the first line, the nav pills on their own full-width line.
+  .nav { order: 1; width: 100%; }
 }
