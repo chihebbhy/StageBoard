@@ -92,7 +92,9 @@ export class OfferForm {
 
   submit(): void {
     const value = this.form.getRawValue();
-    const body = { ...value, stipend: value.stipend ?? null, deadline: value.deadline?.toISOString() };
+    // The datepicker gives 00:00; keep the offer open until the end of the chosen day.
+    const deadline = value.deadline && new Date(new Date(value.deadline).setHours(23, 59, 59, 999));
+    const body = { ...value, stipend: value.stipend ?? null, deadline: deadline?.toISOString() };
     const id = this.offerId();
     this.saving.set(true);
     (id ? this.offers.update(id, body) : this.offers.create(body)).subscribe({
