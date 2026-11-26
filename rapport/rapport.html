@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Rapport – StageBoard</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1d1d1f; }
+  h1 { font-size: 20pt; color: #0b57d0; border-bottom: 2px solid #0b57d0; padding-bottom: 4px; page-break-before: always; }
+  h2 { font-size: 14pt; color: #0b57d0; margin-top: 18px; }
+  h3 { font-size: 12pt; margin-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 10pt; }
+  th, td { border: 1px solid #c7c7cc; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef3fd; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f2f2f5; padding: 1px 3px; border-radius: 3px; }
+  pre { background: #f6f8fa; border: 1px solid #e1e4e8; padding: 8px 10px; font-size: 9pt; line-height: 1.35; white-space: pre-wrap; page-break-inside: avoid; }
+  pre code { background: none; padding: 0; }
+  img { max-width: 100%; border: 1px solid #d0d0d5; border-radius: 4px; }
+  figure { margin: 10px 0; text-align: center; page-break-inside: avoid; }
+  figcaption { font-size: 9pt; color: #555; margin-top: 3px; }
+  .mermaid { text-align: center; page-break-inside: avoid; }
+  .mermaid svg { max-height: 170mm; width: auto; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover h1 { page-break-before: avoid; border: none; font-size: 30pt; }
+  .cover .sub { font-size: 15pt; color: #444; }
+  .cover .meta { margin-top: 50px; font-size: 12pt; line-height: 1.9; }
+  .toc { page-break-before: always; }
+  .toc ol { line-height: 2; font-size: 12pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="sub">Module Développement Angular — Projet individuel</div>
+  <h1>StageBoard</h1>
+  <div class="sub">Plateforme d'offres de stage<br />Angular 20 · API REST Express · PostgreSQL · Docker</div>
+  <div class="meta">
+    Réalisé par : <strong>Chiheb Eddine Ben Hadj Yahia</strong><br />
+    Classe : <strong>ICE4</strong><br />
+    Année universitaire 2026 – 2027
+  </div>
+</section>
+
+<section class="toc">
+  <h2>Sommaire</h2>
+  <ol>
+    <li>Introduction</li>
+    <li>Analyse des besoins</li>
+    <li>Conception</li>
+    <li>Réalisation de l'API REST</li>
+    <li>Réalisation du frontend Angular</li>
+    <li>Tests</li>
+    <li>Conteneurisation</li>
+    <li>Gestion de projet</li>
+    <li>Difficultés rencontrées</li>
+    <li>Conclusion et perspectives</li>
+  </ol>
+</section>
+
+<h1>1. Introduction</h1>
+<p>Chaque année, les étudiants recherchent des stages (stage d'été, projet de fin d'études) et les entreprises reçoivent des candidatures par email, sans suivi structuré. <strong>StageBoard</strong> centralise ce processus : les entreprises publient leurs offres, les étudiants postulent en ligne et suivent l'avancement de leurs candidatures, les recruteurs les acceptent ou les refusent.</p>
+<p>Ce projet a pour objectif de concevoir une application web complète, de l'analyse au déploiement, en mettant en œuvre les principes fondamentaux d'Angular, une API REST documentée avec Swagger UI et une conteneurisation Docker lancée avec une seule commande :</p>
+<pre><code>docker compose up --build</code></pre>
+<table>
+  <tr><th>Couche</th><th>Technologies</th></tr>
+  <tr><td>Frontend</td><td>Angular 20 (composants standalone, signals, nouveau control flow), Angular Material, SCSS</td></tr>
+  <tr><td>API</td><td>Node.js 22, Express 5, Prisma ORM, JWT, bcrypt, swagger-ui-express</td></tr>
+  <tr><td>Données</td><td>PostgreSQL 16</td></tr>
+  <tr><td>Déploiement</td><td>Docker, Docker Compose, Nginx</td></tr>
+  <tr><td>Qualité</td><td>Jasmine/Karma (Angular), <code>node:test</code> (API), Git avec branches par fonctionnalité</td></tr>
+</table>
+
+<h1>2. Analyse des besoins</h1>
+<h2>2.1 Acteurs</h2>
+<table>
+  <tr><th>Acteur</th><th>Rôle</th></tr>
+  <tr><td>Visiteur</td><td>Consulte et recherche les offres et les entreprises</td></tr>
+  <tr><td>Étudiant (<code>STUDENT</code>)</td><td>Postule, suit, modifie ou retire ses candidatures</td></tr>
+  <tr><td>Entreprise (<code>COMPANY</code>)</td><td>Gère son entreprise et ses offres, traite les candidatures reçues</td></tr>
+  <tr><td>Administrateur (<code>ADMIN</code>)</td><td>Modère toutes les ressources</td></tr>
+</table>
+
+<h2>2.2 Besoins fonctionnels</h2>
+<ul>
+  <li>Inscription (étudiant ou entreprise), connexion, déconnexion, session persistante.</li>
+  <li>Entreprises : consultation publique ; création, modification et suppression de son entreprise.</li>
+  <li>Offres : consultation et recherche publiques ; publication, modification et suppression par l'entreprise propriétaire.</li>
+  <li>Candidatures : dépôt (lettre de motivation + lien CV), suivi du statut, modification tant qu'elle est en attente, retrait ; acceptation ou refus par l'entreprise ; filtre par statut.</li>
+</ul>
+
+<h2>2.3 Règles de gestion</h2>
+<ul>
+  <li>Un compte entreprise possède au plus une entreprise.</li>
+  <li>Seul le propriétaire (ou l'administrateur) modifie ou supprime une entreprise et ses offres.</li>
+  <li>La date limite d'une offre est dans le futur ; une offre expirée n'accepte plus de candidatures.</li>
+  <li>Un étudiant ne postule qu'une fois par offre ; une candidature traitée n'est plus modifiable.</li>
+</ul>
+
+<h2>2.4 Besoins non fonctionnels</h2>
+<p>Sécurité (mots de passe hachés, JWT, contrôles d'accès côté serveur, validation de toutes les entrées), documentation OpenAPI complète, lancement en une commande, aucun secret dans le dépôt, interface en français et responsive.</p>
+
+<h1>3. Conception</h1>
+<h2>3.1 Architecture</h2>
+<div class="mermaid">
+flowchart LR
+  B[Navigateur - Angular] -- ":4200" --> N[Nginx - conteneur frontend]
+  N -- "/api/* proxy" --> A[API Express - conteneur api :3000]
+  A -- Prisma --> D[(PostgreSQL - conteneur db)]
+  A -.-> S[Swagger UI /api-docs]
+</div>
+<p>Le navigateur appelle toujours <code>/api</code> en relatif. En production, Nginx relaie ces requêtes vers le conteneur de l'API ; en développement, le serveur Angular fait de même grâce à <code>proxy.conf.json</code>. Il n'y a donc ni problème de CORS ni URL d'API codée en dur dans le build.</p>
+
+<h2>3.2 Modèle de données</h2>
+<div class="mermaid">
+erDiagram
+  USER ||--o| COMPANY : possede
+  USER ||--o{ APPLICATION : depose
+  COMPANY ||--o{ OFFER : publie
+  OFFER ||--o{ APPLICATION : recoit
+  USER { int id PK
+    string email UK
+    string password
+    enum role }
+  COMPANY { int id PK
+    string name
+    string city
+    int ownerId FK }
+  OFFER { int id PK
+    string title
+    int durationMonths
+    int stipend
+    datetime deadline
+    int companyId FK }
+  APPLICATION { int id PK
+    string coverLetter
+    string cvUrl
+    enum status
+    int studentId FK
+    int offerId FK }
+</div>
+<p>Les contraintes métier sont portées par la base : <code>email</code> unique, <code>ownerId</code> unique (une entreprise par compte), couple <code>(studentId, offerId)</code> unique (une candidature par offre) et suppressions en cascade.</p>
+
+<h2>3.3 Séquence : dépôt d'une candidature</h2>
+<div class="mermaid">
+sequenceDiagram
+  actor E as Etudiant
+  participant F as Angular
+  participant A as API
+  participant D as PostgreSQL
+  E->>F: Remplit le formulaire
+  F->>F: Validateurs du formulaire reactif
+  F->>A: POST /api/applications (Bearer JWT)
+  A->>A: authenticate, requireRole(STUDENT), validation
+  A->>D: Offre ouverte ? INSERT
+  alt deja postule
+    A-->>F: 409
+    F-->>E: Message (errorInterceptor)
+  else succes
+    A-->>F: 201 + candidature
+    F-->>E: Liste mise a jour (signal)
+  end
+</div>
+
+<h1>4. Réalisation de l'API REST</h1>
+<h2>4.1 Organisation</h2>
+<table>
+  <tr><th>Fichier</th><th>Rôle</th></tr>
+  <tr><td><code>prisma/schema.prisma</code></td><td>Modèle de données et contraintes</td></tr>
+  <tr><td><code>src/auth.js</code></td><td>Middlewares <code>authenticate</code> (vérifie le JWT) et <code>requireRole(...roles)</code></td></tr>
+  <tr><td><code>src/http.js</code></td><td>Fonction <code>pick()</code> : liste blanche et validation des champs ; gestion centralisée des erreurs</td></tr>
+  <tr><td><code>src/routes/*.js</code></td><td>Une route par ressource : auth, companies, offers, applications</td></tr>
+  <tr><td><code>src/openapi.js</code></td><td>Spécification OpenAPI 3, servie par Swagger UI</td></tr>
+</table>
+
+<h2>4.2 Endpoints</h2>
+<table>
+  <tr><th>Ressource</th><th>Endpoints</th><th>Accès</th></tr>
+  <tr><td>Auth</td><td><code>POST /register</code>, <code>POST /login</code>, <code>GET /me</code></td><td>public / connecté</td></tr>
+  <tr><td>Companies</td><td><code>GET /</code>, <code>GET /{id}</code>, <code>POST /</code>, <code>PUT /{id}</code>, <code>DELETE /{id}</code></td><td>lecture publique, écriture propriétaire</td></tr>
+  <tr><td>Offers</td><td>idem + filtres <code>search</code>, <code>companyId</code></td><td>lecture publique, écriture propriétaire</td></tr>
+  <tr><td>Applications</td><td>idem + filtre <code>status</code></td><td>selon le rôle</td></tr>
+</table>
+
+<h2>4.3 Validation et sécurité</h2>
+<p>Chaque corps de requête passe par <code>pick()</code>, qui ne conserve que les champs autorisés (un client ne peut pas imposer <code>ownerId</code> ou <code>studentId</code>) et vérifie leur type. Les erreurs Prisma sont traduites en codes HTTP explicites (409 doublon, 404 introuvable).</p>
+<pre><code>router.post('/', authenticate, requireRole('COMPANY'), async (req, res) =&gt; {
+  const data = pick(req.body, { name: 'string', city: 'string', 'description?': 'string', 'website?': 'url' });
+  const company = await prisma.company.create({ data: { ...data, ownerId: req.user.id } });
+  res.status(201).json(company);
+});</code></pre>
+<p>Le contrôle du propriétaire est factorisé :</p>
+<pre><code>export function assertOwner(company, user) {
+  if (user.role !== 'ADMIN' &amp;&amp; company.ownerId !== user.id) throw new HttpError(403, 'Accès refusé');
+}</code></pre>
+
+<h2>4.4 Documentation Swagger UI</h2>
+<p>La spécification décrit pour chaque endpoint un résumé, une description, les paramètres de chemin et de requête, le schéma du corps, les schémas de réponse et tous les codes possibles (200, 201, 204, 400, 401, 403, 404, 409). Le schéma de sécurité <code>bearerAuth</code> permet de tester les routes protégées via le bouton <em>Authorize</em>.</p>
+<figure><img src="../docs/swagger-ui.png" style="max-height: 150mm" /><figcaption>Swagger UI – http://localhost:3000/api-docs</figcaption></figure>
+
+<h1>5. Réalisation du frontend Angular</h1>
+<h2>5.1 Architecture</h2>
+<p>Le code est découpé en trois dossiers : <code>core/</code> (services, modèles, guards, interceptors), <code>shared/</code> (composants, pipes et validateurs réutilisables) et <code>pages/</code> (composants routés, chargés à la demande avec <code>loadComponent</code>).</p>
+
+<h2>5.2 Composants et communication @Input / @Output</h2>
+<p><code>OfferCard</code> est un composant de présentation : il reçoit une offre et émet un événement, sans jamais appeler l'API. Il est réutilisé dans la liste des offres et dans la fiche entreprise.</p>
+<pre><code>export class OfferCard {
+  @Input({ required: true }) offer!: Offer;
+  @Input() canManage = false;
+  @Output() remove = new EventEmitter&lt;Offer&gt;();
+}
+// Parent :
+&lt;app-offer-card [offer]="offer" [canManage]="auth.canManage(offer.company?.ownerId)" (remove)="remove($event)" /&gt;</code></pre>
+
+<h2>5.3 Directives structurelles et pipes personnalisés</h2>
+<p>Les templates utilisent le nouveau control flow : <code>@if</code>, <code>@for … @empty</code> et <code>@switch</code> (actions différentes selon le rôle dans le tableau des candidatures). Trois pipes personnalisés : <code>deadline</code> (« Dans 5 jours », « Demain », « Expirée »), <code>stipend</code> (« 800 TND / mois » ou « Non rémunéré ») et <code>statusLabel</code>.</p>
+<pre><code>@Pipe({ name: 'deadline' })
+export class DeadlinePipe implements PipeTransform {
+  transform(value: string | Date, now: Date = new Date()): string {
+    const end = new Date(value);
+    if (end.getTime() &lt; now.getTime()) return 'Expirée';
+    const days = Math.floor((end.getTime() - now.getTime()) / DAY);
+    return days === 0 ? "Aujourd'hui" : days === 1 ? 'Demain' : `Dans ${days} jours`;
+  }
+}</code></pre>
+
+<h2>5.4 Services, injection de dépendances et Signals</h2>
+<p>Les trois ressources partagent le même CRUD : une classe abstraite <code>CrudService&lt;T&gt;</code> le définit une seule fois. L'état est stocké dans des <strong>signals</strong> ; les pages lisent <code>items()</code> et se mettent à jour automatiquement après chaque création, modification ou suppression.</p>
+<pre><code>export abstract class CrudService&lt;T extends { id: number }&gt; {
+  protected readonly http = inject(HttpClient);
+  readonly items = signal&lt;T[]&gt;([]);
+  readonly loading = signal(false);
+
+  remove(id: number): Observable&lt;void&gt; {
+    return this.http.delete&lt;void&gt;(`${this.url}/${id}`)
+      .pipe(tap(() =&gt; this.items.update((list) =&gt; list.filter((x) =&gt; x.id !== id))));
+  }
+}
+@Injectable({ providedIn: 'root' })
+export class OfferService extends CrudService&lt;Offer&gt; { protected readonly url = '/api/offers'; }</code></pre>
+<p>La recherche est un <code>computed()</code> : elle se recalcule à chaque frappe sans nouvel appel réseau.</p>
+<pre><code>protected readonly search = signal('');
+protected readonly filtered = computed(() =&gt; {
+  const q = this.search().trim().toLowerCase();
+  return this.offers.items().filter((o) =&gt; !q || [o.title, o.location, o.company?.name].some((v) =&gt; v?.toLowerCase().includes(q)));
+});</code></pre>
+<p><code>AuthService</code> expose de la même façon <code>token</code>, <code>user</code>, <code>isLoggedIn</code> et <code>role</code> ; la barre de navigation s'adapte instantanément à la connexion.</p>
+
+<h2>5.5 Routage et paramètres de route</h2>
+<p>Toutes les pages sont chargées à la demande. Avec <code>withComponentInputBinding()</code>, le paramètre <code>:id</code> est transmis directement à un <code>@Input</code> du composant.</p>
+<pre><code>{ path: 'offers/:id/edit', loadComponent: () =&gt; import('./pages/offers/offer-form').then((m) =&gt; m.OfferForm),
+  canActivate: [authGuard, roleGuard], data: { roles: ['COMPANY', 'ADMIN'] } },
+
+// Dans OfferForm :
+@Input() set id(value: string | undefined) { /* charge l'offre et remplit le formulaire */ }</code></pre>
+
+<h2>5.6 Formulaires réactifs et validateurs personnalisés</h2>
+<p>Tous les formulaires sont réactifs (<code>FormBuilder</code>) avec messages d'erreur par champ. Deux validateurs personnalisés :</p>
+<pre><code>export function futureDateValidator(): ValidatorFn {
+  return (control) =&gt; {
+    if (!control.value) return null;
+    const today = new Date(); today.setHours(23, 59, 59, 999);
+    return new Date(control.value) &gt; today ? null : { futureDate: true };
+  };
+}
+export function matchFieldsValidator(field: string, confirm: string): ValidatorFn {
+  return (group) =&gt; group.get(field)?.value === group.get(confirm)?.value ? null : { mismatch: true };
+}</code></pre>
+
+<h2>5.7 Bonus : Guards et Interceptors</h2>
+<pre><code>export const authGuard: CanActivateFn = (_route, state) =&gt;
+  inject(AuthService).isLoggedIn() || inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+
+export const authInterceptor: HttpInterceptorFn = (req, next) =&gt; {
+  const token = inject(AuthService).token();
+  return next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req);
+};</code></pre>
+<p><code>roleGuard</code> lit les rôles autorisés dans <code>data.roles</code>. <code>errorInterceptor</code> affiche le message renvoyé par l'API dans une snackbar et déconnecte l'utilisateur si sa session a expiré (401).</p>
+
+<h2>5.8 Captures d'écran</h2>
+<div class="two">
+  <figure><img src="../docs/captures/app-offres.png" /><figcaption>Liste et recherche des offres</figcaption></figure>
+  <figure><img src="../docs/captures/app-detail-offre.png" /><figcaption>Détail d'une offre</figcaption></figure>
+  <figure><img src="../docs/captures/app-postuler.png" /><figcaption>Candidature (étudiant)</figcaption></figure>
+  <figure><img src="../docs/captures/app-candidatures-entreprise.png" /><figcaption>Candidatures reçues (entreprise)</figcaption></figure>
+  <figure><img src="../docs/captures/app-nouvelle-offre.png" /><figcaption>Publication d'une offre</figcaption></figure>
+  <figure><img src="../docs/captures/app-inscription.png" /><figcaption>Inscription</figcaption></figure>
+</div>
+
+<h1>6. Tests</h1>
+<table>
+  <tr><th>Fichier</th><th>Type</th><th>Ce qui est vérifié</th></tr>
+  <tr><td><code>core/data.services.spec.ts</code></td><td>Service</td><td>GET/POST/PUT/DELETE avec <code>HttpTestingController</code> et mise à jour du signal <code>items</code> ; liste inchangée en cas d'erreur</td></tr>
+  <tr><td><code>shared/offer-card.spec.ts</code></td><td>Composant</td><td>Affichage via <code>@Input</code>, boutons masqués par défaut, émission de <code>@Output remove</code></td></tr>
+  <tr><td><code>pages/offers/offer-form.spec.ts</code></td><td>Composant</td><td>La date limite envoyée est la fin du jour choisi</td></tr>
+  <tr><td><code>shared/pipes-validators.spec.ts</code></td><td>Pipes, validateurs</td><td>Cas limites : expirée, aujourd'hui, demain ; date passée, invalide ; mots de passe différents</td></tr>
+  <tr><td><code>backend/test/api.test.js</code></td><td>Intégration API</td><td>401 sans jeton, 403 entre entreprises, 409 doublon, statut d'une candidature, suppression par l'admin</td></tr>
+</table>
+<p>Résultat : <strong>16 tests Angular</strong> et <strong>12 tests API</strong>, tous au vert.</p>
+
+<h1>7. Conteneurisation</h1>
+<table>
+  <tr><th>Service</th><th>Image</th><th>Détails</th></tr>
+  <tr><td><code>db</code></td><td>postgres:16-alpine</td><td>Volume nommé, <em>healthcheck</em> <code>pg_isready</code></td></tr>
+  <tr><td><code>api</code></td><td>Dockerfile Node 22 alpine</td><td>Démarre après une base saine, synchronise le schéma, insère les données de démo, écoute sur 3000</td></tr>
+  <tr><td><code>frontend</code></td><td>Build multi-étapes</td><td>Étape 1 : <code>node:22-alpine</code> compile Angular. Étape 2 : <code>nginx:alpine</code> sert les fichiers et relaie <code>/api</code></td></tr>
+</table>
+<pre><code># frontend/Dockerfile
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npx ng build --configuration production
+
+FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html</code></pre>
+<p>Les secrets sont lus depuis un fichier <code>.env</code> non versionné ; <code>.env.example</code> documente les variables. Des <code>.dockerignore</code> excluent <code>node_modules</code> et les artefacts de build.</p>
+
+<h1>8. Gestion de projet</h1>
+<ul>
+  <li><strong>Git</strong> : une branche par fonctionnalité (<code>feature/api-crud</code>, <code>feature/core-services</code>, <code>feature/pages</code>, <code>feature/tests</code>, <code>feature/docker</code>, <code>fix/…</code>, <code>docs/…</code>), messages de commit conventionnels (<code>feat</code>, <code>fix</code>, <code>test</code>, <code>docs</code>, <code>build</code>), intégration dans <code>main</code> par fusion ou Pull Request.</li>
+  <li><strong>GitHub Projects</strong> : tableau « Suivi du projet - StageBoard » avec les colonnes Backlog, À faire, En cours, En revue, Terminé ; une Issue par tâche (responsable, description, date limite, état).</li>
+</ul>
+
+<h1>9. Difficultés rencontrées</h1>
+<table>
+  <tr><th>Problème</th><th>Solution</th></tr>
+  <tr><td>Une offre fermait au début de sa date limite : le datepicker renvoie minuit, l'étudiant ne pouvait plus postuler le jour affiché.</td><td>Envoi de la fin du jour choisi (23:59:59) ; test unitaire de non-régression.</td></tr>
+  <tr><td>Fins de ligne Windows (CRLF) cassant les scripts dans les conteneurs Linux.</td><td>Fichier <code>.gitattributes</code> imposant LF.</td></tr>
+  <tr><td>Prisma sur Alpine Linux : moteur incompatible.</td><td><code>binaryTargets = ["native", "linux-musl-openssl-3.0.x"]</code> et installation d'<code>openssl</code> dans l'image.</td></tr>
+  <tr><td>Après un redémarrage du conteneur API, Nginx gardait l'ancienne adresse IP.</td><td>Résolveur DNS Docker (<code>resolver 127.0.0.11</code>) et adresse dans une variable, réévaluée régulièrement.</td></tr>
+  <tr><td>Un étudiant pouvait ouvrir le formulaire d'une offre à laquelle il avait déjà postulé.</td><td>Signal <code>computed</code> <code>alreadyApplied</code> : le bouton devient « Déjà postulé ».</td></tr>
+</table>
+
+<h1>10. Conclusion et perspectives</h1>
+<p>StageBoard couvre l'ensemble des exigences : architecture en composants réutilisables, directives et pipes personnalisés, services et signals, routage avec paramètres, formulaires réactifs avec validateurs personnalisés, CRUD complet via HttpClient, tests unitaires, ainsi que les bonus guards et interceptors. L'API est entièrement documentée dans Swagger UI et l'ensemble démarre avec <code>docker compose up --build</code>.</p>
+<p>Ce projet m'a permis de maîtriser les nouveautés d'Angular (signals, control flow, composants standalone), de concevoir une API sécurisée et de comprendre l'intérêt de la conteneurisation pour livrer une application reproductible.</p>
+<p><strong>Perspectives</strong> : téléversement des CV (stockage de fichiers), pagination côté serveur, notifications par email au changement de statut, migrations Prisma versionnées et intégration continue (GitHub Actions exécutant les tests et le build Docker).</p>
+
+</body>
+</html>
