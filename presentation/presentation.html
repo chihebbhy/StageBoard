@@ -13,6 +13,7 @@
   @media print { body { background: #fff; } .slide { margin: 0; } }
   .slide::after { content: counter(slide); counter-increment: slide; position: absolute; right: 12mm; bottom: 8mm; color: #999; font-size: 12pt; }
   body { counter-reset: slide; }
+  section.slide:last-of-type { page-break-after: auto; margin-bottom: 0; }
   h1 { margin: 0 0 10mm; font-size: 30pt; color: #0b57d0; }
   h1 small { display: block; font-size: 14pt; color: #666; font-weight: 400; margin-top: 4px; }
   ul { font-size: 17pt; line-height: 1.55; margin: 0; padding-left: 8mm; }
