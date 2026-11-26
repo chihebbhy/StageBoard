@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,11 +12,12 @@ import { matchFieldsValidator } from '../../shared/validators';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatRadioModule],
+  imports: [ReactiveFormsModule, RouterLink, MatIconModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatRadioModule],
   template: `
-    <mat-card class="form-card" appearance="outlined">
-      <mat-card-header><mat-card-title>Inscription</mat-card-title></mat-card-header>
-      <mat-card-content>
+    <section class="panel form-card auth">
+        <span class="logo-badge"><mat-icon>person_add</mat-icon></span>
+        <h1>Créer un compte</h1>
+        <p class="subtitle">Étudiant ou recruteur, rejoignez StageBoard en une minute.</p>
         <form [formGroup]="form" (ngSubmit)="submit()" class="form">
           <mat-radio-group formControlName="role" class="row" aria-label="Type de compte">
             <mat-radio-button value="STUDENT">Je suis étudiant(e)</mat-radio-button>
@@ -49,8 +50,7 @@ import { matchFieldsValidator } from '../../shared/validators';
             <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">Créer mon compte</button>
           </div>
         </form>
-      </mat-card-content>
-    </mat-card>
+    </section>
   `,
 })
 export class RegisterPage {

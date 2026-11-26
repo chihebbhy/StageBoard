@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,11 +9,12 @@ import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [ReactiveFormsModule, RouterLink, MatIconModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
-    <mat-card class="form-card" appearance="outlined">
-      <mat-card-header><mat-card-title>Connexion</mat-card-title></mat-card-header>
-      <mat-card-content>
+    <section class="panel form-card auth">
+        <span class="logo-badge"><mat-icon>lock_open</mat-icon></span>
+        <h1>Bon retour !</h1>
+        <p class="subtitle">Connectez-vous pour postuler ou gérer vos offres.</p>
         <form [formGroup]="form" (ngSubmit)="submit()" class="form">
           <mat-form-field>
             <mat-label>Email</mat-label>
@@ -31,8 +32,7 @@ import { AuthService } from '../../core/auth.service';
             <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">Se connecter</button>
           </div>
         </form>
-      </mat-card-content>
-    </mat-card>
+    </section>
   `,
 })
 export class LoginPage {

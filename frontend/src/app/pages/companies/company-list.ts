@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -10,9 +9,14 @@ import { CompanyService } from '../../core/data.services';
 
 @Component({
   selector: 'app-company-list',
-  imports: [RouterLink, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule],
+  imports: [RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule],
   template: `
-    <div class="page-header"><h1>Entreprises</h1></div>
+    <div class="page-header">
+      <div>
+        <h1>Entreprises</h1>
+        <p>Découvrez les entreprises qui recrutent des stagiaires.</p>
+      </div>
+    </div>
 
     <mat-form-field class="full">
       <mat-label>Rechercher une entreprise ou une ville</mat-label>
@@ -24,20 +28,27 @@ import { CompanyService } from '../../core/data.services';
 
     <div class="grid">
       @for (company of filtered(); track company.id) {
-        <mat-card appearance="outlined">
-          <mat-card-header>
-            <mat-icon mat-card-avatar>apartment</mat-icon>
-            <mat-card-title>{{ company.name }}</mat-card-title>
-            <mat-card-subtitle>{{ company.city }} · {{ company._count?.offers ?? 0 }} offre(s)</mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-actions align="end">
-            <a mat-button [routerLink]="['/companies', company.id]">Voir</a>
-          </mat-card-actions>
-        </mat-card>
+        <a class="panel hover-lift card" [routerLink]="['/companies', company.id]">
+          <span class="avatar lg" aria-hidden="true">{{ company.name[0] }}</span>
+          <span class="info">
+            <strong>{{ company.name }}</strong>
+            <span class="muted"><mat-icon>place</mat-icon>{{ company.city }}</span>
+          </span>
+          <span class="tag">{{ company._count?.offers ?? 0 }} offre(s)</span>
+        </a>
       } @empty {
-        @if (!companies.loading()) { <p class="empty">Aucune entreprise trouvée.</p> }
+        @if (!companies.loading()) {
+          <div class="empty"><mat-icon>domain_disabled</mat-icon><p>Aucune entreprise trouvée.</p></div>
+        }
       }
     </div>
+  `,
+  styles: `
+    .card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; color: inherit; text-decoration: none; }
+    .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .info strong { font-size: 16px; color: #101828; }
+    .muted { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); font-size: 13.5px; }
+    .muted mat-icon { font-size: 16px; width: 16px; height: 16px; }
   `,
 })
 export class CompanyList {

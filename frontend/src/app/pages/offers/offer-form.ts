@@ -1,7 +1,6 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,13 +10,11 @@ import { futureDateValidator } from '../../shared/validators';
 
 @Component({
   selector: 'app-offer-form',
-  imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatDatepickerModule],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, MatDatepickerModule],
   template: `
-    <mat-card class="form-card" appearance="outlined">
-      <mat-card-header>
-        <mat-card-title>{{ offerId() ? "Modifier l'offre" : 'Nouvelle offre de stage' }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
+    <section class="panel form-card">
+        <h1>{{ offerId() ? "Modifier l'offre" : 'Nouvelle offre de stage' }}</h1>
+        <p class="subtitle">Décrivez la mission, la durée et la date limite de candidature.</p>
         <form [formGroup]="form" (ngSubmit)="submit()" class="form">
           <mat-form-field>
             <mat-label>Titre</mat-label>
@@ -64,8 +61,7 @@ import { futureDateValidator } from '../../shared/validators';
             <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">Enregistrer</button>
           </div>
         </form>
-      </mat-card-content>
-    </mat-card>
+    </section>
   `,
 })
 export class OfferForm {

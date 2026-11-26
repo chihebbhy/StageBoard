@@ -1,8 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -13,20 +11,30 @@ import { OfferCard } from '../../shared/offer-card';
 
 @Component({
   selector: 'app-offer-list',
-  imports: [RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule, OfferCard],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, OfferCard],
   template: `
+    <section class="hero">
+      <h1>Trouvez le stage qui lance votre carrière</h1>
+      <p>Stages d'été et PFE proposés par des entreprises qui recrutent.</p>
+      <label class="search">
+        <mat-icon>search</mat-icon>
+        <input #q (input)="search.set(q.value)" placeholder="Poste, ville ou entreprise…" aria-label="Rechercher une offre" />
+      </label>
+      <div class="stats">
+        <span><strong>{{ openCount() }}</strong> offre(s) ouverte(s)</span>
+        <span><strong>{{ companyCount() }}</strong> entreprise(s)</span>
+      </div>
+    </section>
+
     <div class="page-header">
-      <h1>Offres de stage</h1>
+      <div>
+        <h1>Offres de stage</h1>
+        <p>{{ filtered().length }} résultat(s){{ search() ? ' pour « ' + search() + ' »' : '' }}</p>
+      </div>
       @if (auth.role() === 'COMPANY' && auth.user()?.company) {
-        <a mat-flat-button routerLink="/offers/new"><mat-icon>add</mat-icon> Nouvelle offre</a>
+        <a mat-flat-button routerLink="/offers/new"><mat-icon>add</mat-icon> Publier une offre</a>
       }
     </div>
-
-    <mat-form-field class="full">
-      <mat-label>Rechercher (titre, ville, entreprise)</mat-label>
-      <mat-icon matPrefix>search</mat-icon>
-      <input matInput #q (input)="search.set(q.value)" />
-    </mat-form-field>
 
     @if (offers.loading()) { <mat-progress-bar mode="indeterminate" /> }
 
@@ -34,9 +42,33 @@ import { OfferCard } from '../../shared/offer-card';
       @for (offer of filtered(); track offer.id) {
         <app-offer-card [offer]="offer" [canManage]="auth.canManage(offer.company?.ownerId)" (remove)="remove($event)" />
       } @empty {
-        @if (!offers.loading()) { <p class="empty">Aucune offre ne correspond à votre recherche.</p> }
+        @if (!offers.loading()) {
+          <div class="empty"><mat-icon>search_off</mat-icon><p>Aucune offre ne correspond à votre recherche.</p></div>
+        }
       }
     </div>
+  `,
+  styles: `
+    .hero {
+      background: var(--brand-gradient);
+      color: #fff;
+      border-radius: 24px;
+      padding: 44px 40px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-md);
+    }
+    .hero h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.03em; }
+    .hero p { margin: 10px 0 24px; font-size: 16px; opacity: 0.9; }
+    .search {
+      display: flex; align-items: center; gap: 10px; max-width: 620px;
+      background: #fff; color: #344054; border-radius: 14px; padding: 0 16px; height: 54px;
+      box-shadow: 0 10px 30px rgba(11, 30, 80, 0.25);
+    }
+    .search:focus-within { outline: 3px solid rgba(255, 255, 255, 0.6); }
+    .search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 16px; background: transparent; color: #101828; min-width: 0; }
+    .stats { display: flex; gap: 28px; margin-top: 22px; font-size: 14px; opacity: 0.95; flex-wrap: wrap; }
+    .stats strong { font-size: 20px; margin-right: 4px; }
+    @media (max-width: 600px) { .hero { padding: 28px 20px; border-radius: 18px; } }
   `,
 })
 export class OfferList {
@@ -51,6 +83,8 @@ export class OfferList {
       .items()
       .filter((o) => !q || [o.title, o.location, o.company?.name].some((v) => v?.toLowerCase().includes(q)));
   });
+  protected readonly openCount = computed(() => this.offers.items().filter((o) => !this.offers.isExpired(o)).length);
+  protected readonly companyCount = computed(() => new Set(this.offers.items().map((o) => o.companyId)).size);
 
   constructor() {
     this.offers.load();

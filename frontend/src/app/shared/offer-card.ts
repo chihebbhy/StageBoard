@@ -1,47 +1,81 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { Offer } from '../core/models';
 import { DeadlinePipe, StipendPipe } from './pipes';
 
+const DAY = 24 * 3600 * 1000;
+
 /** Presentational card: receives an offer, emits `remove` — it never calls the API itself. */
 @Component({
   selector: 'app-offer-card',
-  imports: [RouterLink, MatCardModule, MatButtonModule, MatIconModule, DeadlinePipe, StipendPipe],
+  imports: [RouterLink, MatButtonModule, MatIconModule, DeadlinePipe, StipendPipe],
   template: `
-    <mat-card appearance="outlined" class="card">
-      <mat-card-header>
-        <mat-card-title>{{ offer.title }}</mat-card-title>
+    <article class="panel hover-lift card">
+      <div class="head">
         @if (offer.company) {
-          <mat-card-subtitle>{{ offer.company.name }} · {{ offer.location }}</mat-card-subtitle>
+          <span class="avatar" aria-hidden="true">{{ offer.company.name[0] }}</span>
         }
-      </mat-card-header>
-      <mat-card-content>
-        <p class="meta">
-          <span><mat-icon inline>schedule</mat-icon> {{ offer.durationMonths }} mois</span>
-          <span><mat-icon inline>payments</mat-icon> {{ offer.stipend | stipend }}</span>
-          <span class="deadline"><mat-icon inline>event</mat-icon> {{ offer.deadline | deadline }}</span>
-        </p>
-      </mat-card-content>
-      <mat-card-actions align="end">
+        <div class="titles">
+          <a class="title" [routerLink]="['/offers', offer.id]">{{ offer.title }}</a>
+          @if (offer.company) {
+            <div class="company">{{ offer.company.name }} · {{ offer.location }}</div>
+          } @else {
+            <div class="company">{{ offer.location }}</div>
+          }
+        </div>
+      </div>
+
+      <div class="tags">
+        <span class="tag"><mat-icon>schedule</mat-icon>{{ offer.durationMonths }} mois</span>
+        <span class="tag" [class.success]="offer.stipend"><mat-icon>payments</mat-icon>{{ offer.stipend | stipend }}</span>
+        <span class="tag" [class]="deadlineTone()"><mat-icon>event</mat-icon>{{ offer.deadline | deadline }}</span>
+      </div>
+
+      <p class="excerpt">{{ offer.description }}</p>
+
+      <div class="foot">
+        @if (offer._count) {
+          <span class="count"><mat-icon>group</mat-icon>{{ offer._count.applications }} candidature(s)</span>
+        }
+        <span class="spacer"></span>
         @if (canManage) {
-          <a mat-button [routerLink]="['/offers', offer.id, 'edit']">Modifier</a>
-          <button mat-button type="button" class="remove" (click)="remove.emit(offer)">Supprimer</button>
+          <a mat-icon-button [routerLink]="['/offers', offer.id, 'edit']" aria-label="Modifier l'offre"><mat-icon>edit</mat-icon></a>
+          <button mat-icon-button type="button" class="remove" (click)="remove.emit(offer)" aria-label="Supprimer l'offre">
+            <mat-icon>delete</mat-icon>
+          </button>
         }
-        <a mat-flat-button [routerLink]="['/offers', offer.id]">Voir</a>
-      </mat-card-actions>
-    </mat-card>
+        <a mat-flat-button [routerLink]="['/offers', offer.id]">Voir l'offre</a>
+      </div>
+    </article>
   `,
   styles: `
-    .card { height: 100%; display: flex; flex-direction: column; }
-    mat-card-content { flex: 1; }
-    .meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--mat-sys-on-surface-variant); margin: 12px 0 0; }
+    .card { height: 100%; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .head { display: flex; gap: 14px; align-items: flex-start; }
+    .titles { min-width: 0; }
+    .title { display: block; color: #101828; font-size: 17px; font-weight: 600; line-height: 1.35; text-decoration: none; }
+    .title:hover { color: var(--mat-sys-primary); }
+    .company { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+    .excerpt {
+      margin: 0; flex: 1; color: #475467; font-size: 14px; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .foot { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .count { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; }
+    .count mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .spacer { flex: 1; }
+    .remove { color: var(--mat-sys-error); }
   `,
 })
 export class OfferCard {
   @Input({ required: true }) offer!: Offer;
   @Input() canManage = false;
   @Output() remove = new EventEmitter<Offer>();
+
+  /** Tag colour: grey once expired, orange in the last week. */
+  deadlineTone(): string {
+    const left = new Date(this.offer.deadline).getTime() - Date.now();
+    return left < 0 ? 'tag muted' : left < 7 * DAY ? 'tag warning' : 'tag';
+  }
 }
