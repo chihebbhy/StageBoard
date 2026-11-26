@@ -49,8 +49,8 @@ issue "Tests unitaires Angular"                     tests    "$D" done "Tests de
 issue "Tests d'intégration de l'API"                tests    "$D" done "Règles d'accès : 401, 403, 409, statut des candidatures (backend/test/api.test.js)."
 issue "Conteneurisation Docker"                     docker   "$D" done "Dockerfiles front (Node puis Nginx) et API, docker-compose avec PostgreSQL."
 issue "README"                                      documentation "$D" done "Prérequis, commande de lancement, URL, comptes de démo, capture Swagger."
-issue "Rapport (PDF)"                               documentation "$RAPPORT_DATE" todo "Relire et compléter rapport/rapport.md, exporter en PDF."
-issue "Support de présentation"                     documentation "$RAPPORT_DATE" todo "Relire presentation/, ajuster et exporter en PDF."
+issue "Rapport (PDF)"                               documentation "$D" done "Rédaction de rapport/rapport.html et export en PDF (rapport/rapport.pdf)."
+issue "Support de présentation"                     documentation "$D" done "Diapositives presentation/presentation.html et export en PDF."
 issue "Préparation de la soutenance"                gestion  "$SOUTENANCE_DATE" todo "Répéter la démonstration (docs/demo.md) et les explications techniques."
 
 echo
