@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Soutenance – StageBoard</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+  @page { size: 338.7mm 190.5mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #1d1d1f; background: #ddd; }
+  .slide { width: 338.7mm; height: 190.5mm; padding: 16mm 20mm; background: #fff; position: relative; page-break-after: always; overflow: hidden; margin: 0 auto 8mm; display: flex; flex-direction: column; }
+  @media print { body { background: #fff; } .slide { margin: 0; } }
+  .slide::after { content: counter(slide); counter-increment: slide; position: absolute; right: 12mm; bottom: 8mm; color: #999; font-size: 12pt; }
+  body { counter-reset: slide; }
+  section.slide:last-of-type { page-break-after: auto; margin-bottom: 0; }
+  h1 { margin: 0 0 10mm; font-size: 30pt; color: #0b57d0; }
+  h1 small { display: block; font-size: 14pt; color: #666; font-weight: 400; margin-top: 4px; }
+  ul { font-size: 17pt; line-height: 1.55; margin: 0; padding-left: 8mm; }
+  li { margin-bottom: 2mm; }
+  table { border-collapse: collapse; font-size: 13.5pt; width: 100%; }
+  th, td { border: 1px solid #d0d0d5; padding: 6px 10px; text-align: left; }
+  th { background: #eef3fd; }
+  code { font-family: Consolas, monospace; background: #f2f2f5; padding: 1px 4px; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f8fa; border: 1px solid #e1e4e8; padding: 10px 14px; font-size: 12pt; line-height: 1.4; margin: 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; flex: 1; min-height: 0; }
+  .shot { width: 100%; max-height: 120mm; object-fit: contain; object-position: top; border: 1px solid #d0d0d5; border-radius: 6px; }
+  .title { justify-content: center; text-align: center; background: linear-gradient(135deg, #0b57d0, #4c8df6); color: #fff; }
+  .title h1 { color: #fff; font-size: 48pt; margin-bottom: 4mm; }
+  .title p { font-size: 18pt; margin: 2mm 0; }
+  .pill { display: inline-block; background: #eef3fd; color: #0b57d0; border-radius: 20px; padding: 3px 12px; margin: 3px; font-size: 13pt; }
+  .mermaid { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; }
+  .mermaid svg { width: 85% !important; max-width: none !important; max-height: 125mm; }
+  .big { font-size: 22pt; }
+</style>
+</head>
+<body>
+
+<section class="slide title">
+  <h1>StageBoard</h1>
+  <p>Plateforme d'offres de stage</p>
+  <p style="opacity:.85">Angular 20 · Express · PostgreSQL · Docker</p>
+  <p style="margin-top:14mm">Chiheb Eddine Ben Hadj Yahia — ICE4 — Module Développement Angular</p>
+</section>
+
+<section class="slide">
+  <h1>Contexte et objectif</h1>
+  <ul>
+    <li>Les candidatures de stage circulent par email, sans suivi.</li>
+    <li><strong>StageBoard</strong> : les entreprises publient leurs offres, les étudiants postulent et suivent le statut, les recruteurs acceptent ou refusent.</li>
+    <li>Objectif technique : appliquer tous les principes Angular, une API REST documentée, un déploiement en une commande.</li>
+  </ul>
+  <p style="margin-top:10mm"><span class="pill">4 rôles : visiteur, étudiant, entreprise, admin</span><span class="pill">3 entités CRUD</span><span class="pill">docker compose up --build</span></p>
+</section>
+
+<section class="slide">
+  <h1>Fonctionnalités par rôle</h1>
+  <table>
+    <tr><th>Rôle</th><th>Fonctionnalités</th></tr>
+    <tr><td>Visiteur</td><td>Rechercher et consulter offres et entreprises, s'inscrire</td></tr>
+    <tr><td>Étudiant</td><td>Postuler (lettre + CV), suivre le statut, modifier si « En attente », retirer</td></tr>
+    <tr><td>Entreprise</td><td>Créer son entreprise, publier/modifier/supprimer ses offres, accepter/refuser</td></tr>
+    <tr><td>Admin</td><td>Modérer toutes les ressources</td></tr>
+  </table>
+  <ul style="margin-top:8mm; font-size:15pt">
+    <li>Règles : 1 entreprise par compte · 1 candidature par offre · date limite future · candidature traitée figée</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h1>Architecture</h1>
+  <div class="mermaid">
+flowchart LR
+  B[Navigateur<br/>Angular] -- ":4200" --> N[Nginx<br/>frontend]
+  N -- "/api/* proxy" --> A[API Express<br/>:3000]
+  A -- Prisma --> D[(PostgreSQL)]
+  A -.-> S[Swagger UI<br/>/api-docs]
+  </div>
+  <p style="font-size:15pt; margin:0">Appels en <code>/api</code> relatif : même origine, pas de CORS, pas d'URL codée en dur.</p>
+</section>
+
+<section class="slide">
+  <h1>Modèle de données</h1>
+  <div class="mermaid">
+erDiagram
+  USER ||--o| COMPANY : possede
+  USER ||--o{ APPLICATION : depose
+  COMPANY ||--o{ OFFER : publie
+  OFFER ||--o{ APPLICATION : recoit
+  </div>
+  <p style="font-size:15pt; margin:0">Contraintes en base : email unique · <code>ownerId</code> unique · <code>(studentId, offerId)</code> unique · cascades.</p>
+</section>
+
+<section class="slide">
+  <h1>Principes Angular <small>où les trouver dans le code</small></h1>
+  <table>
+    <tr><th>Principe</th><th>Mise en œuvre</th></tr>
+    <tr><td>Composants @Input / @Output</td><td><code>OfferCard</code> (offer, canManage → remove), réutilisé dans 2 pages ; <code>StatusChip</code></td></tr>
+    <tr><td>Directives et pipes</td><td><code>@if</code>, <code>@for … @empty</code>, <code>@switch</code> ; pipes <code>deadline</code>, <code>stipend</code>, <code>statusLabel</code></td></tr>
+    <tr><td>Services et DI</td><td><code>CrudService&lt;T&gt;</code> abstrait + 3 services, <code>AuthService</code>, <code>inject()</code></td></tr>
+    <tr><td>Routage</td><td>Lazy loading, <code>:id</code> lié à un <code>@Input</code> (<code>withComponentInputBinding</code>)</td></tr>
+    <tr><td>Formulaires réactifs</td><td><code>futureDateValidator</code>, <code>matchFieldsValidator</code>, messages par champ</td></tr>
+    <tr><td>HttpClient</td><td>GET / POST / PUT / DELETE sur 3 ressources</td></tr>
+    <tr><td>Signals</td><td><code>items</code>, <code>loading</code>, <code>user</code>, <code>role</code> ; recherche et filtres en <code>computed()</code></td></tr>
+    <tr><td>Bonus</td><td><code>authGuard</code>, <code>roleGuard</code>, <code>authInterceptor</code>, <code>errorInterceptor</code></td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <h1>État avec Signals</h1>
+  <div class="cols">
+<pre>export abstract class CrudService&lt;T&gt; {
+  readonly items = signal&lt;T[]&gt;([]);
+  readonly loading = signal(false);
+
+  create(body: object) {
+    return this.http.post&lt;T&gt;(this.url, body).pipe(
+      tap((item) =&gt;
+        this.items.update((l) =&gt; [item, ...l])));
+  }
+}</pre>
+<pre>// OfferList
+search = signal('');
+filtered = computed(() =&gt; {
+  const q = this.search().toLowerCase();
+  return this.offers.items()
+    .filter((o) =&gt; o.title
+      .toLowerCase().includes(q));
+});</pre>
+  </div>
+  <p style="font-size:15pt; margin:6mm 0 0">Une seule implémentation du CRUD ; l'interface se met à jour sans rechargement.</p>
+</section>
+
+<section class="slide">
+  <h1>Sécurité : guards, interceptors, API</h1>
+  <div class="cols">
+    <ul style="font-size:15pt">
+      <li><code>authGuard</code> → <code>/login?returnUrl=…</code></li>
+      <li><code>roleGuard</code> lit <code>data.roles</code> de la route</li>
+      <li><code>authInterceptor</code> ajoute <code>Bearer &lt;JWT&gt;</code></li>
+      <li><code>errorInterceptor</code> : message centralisé, déconnexion sur 401</li>
+    </ul>
+    <ul style="font-size:15pt">
+      <li>Mots de passe hachés (bcrypt), JWT</li>
+      <li><code>authenticate</code>, <code>requireRole</code>, <code>assertOwner</code> à chaque requête</li>
+      <li><code>pick()</code> : liste blanche + validation des champs</li>
+      <li>Les guards = ergonomie ; la sécurité réelle est côté API</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h1>API REST et Swagger UI</h1>
+  <div class="cols">
+    <img class="shot" src="../docs/swagger-ui.png" />
+    <ul style="font-size:15pt">
+      <li>16 endpoints : Auth, Companies, Offers, Applications</li>
+      <li>Chaque endpoint : description, paramètres, corps, schémas, codes 200/201/204/400/401/403/404/409</li>
+      <li>Bouton <em>Authorize</em> pour tester avec un JWT</li>
+      <li><code>http://localhost:3000/api-docs</code></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h1>L'application</h1>
+  <div class="cols">
+    <img class="shot" src="../docs/captures/app-offres.png" />
+    <img class="shot" src="../docs/captures/app-candidatures-entreprise.png" />
+  </div>
+</section>
+
+<section class="slide">
+  <h1>Docker et tests</h1>
+  <div class="cols">
+    <ul style="font-size:15pt">
+      <li><strong>db</strong> : PostgreSQL 16, volume, healthcheck</li>
+      <li><strong>api</strong> : Node 22, schéma + données de démo au démarrage</li>
+      <li><strong>frontend</strong> : build multi-étapes Node → Nginx</li>
+      <li><code>.env.example</code>, aucun secret versionné</li>
+      <li class="big"><code>docker compose up --build</code></li>
+    </ul>
+    <ul style="font-size:15pt">
+      <li><strong>16 tests Angular</strong> : OfferService (HttpTestingController + signals), OfferCard (@Input/@Output), OfferForm, pipes, validateurs</li>
+      <li><strong>12 tests API</strong> : 401, 403 entre entreprises, 409 doublon, statut, admin</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h1>Gestion de projet</h1>
+  <ul>
+    <li>Une branche par fonctionnalité : <code>feature/api-crud</code>, <code>feature/core-services</code>, <code>feature/pages</code>, <code>feature/tests</code>, <code>feature/docker</code>, <code>fix/…</code>, <code>docs/…</code></li>
+    <li>Commits conventionnels : <code>feat</code>, <code>fix</code>, <code>test</code>, <code>docs</code>, <code>build</code></li>
+    <li>Pull Requests pour intégrer dans <code>main</code></li>
+    <li>GitHub Projects : Backlog → À faire → En cours → En revue → Terminé, une Issue par tâche</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h1>Difficultés et solutions</h1>
+  <table>
+    <tr><th>Problème</th><th>Solution</th></tr>
+    <tr><td>Offre fermée dès minuit le jour de la date limite</td><td>Fin du jour envoyée + test de non-régression</td></tr>
+    <tr><td>CRLF Windows dans les conteneurs Linux</td><td><code>.gitattributes</code> (LF)</td></tr>
+    <tr><td>Prisma sur Alpine</td><td><code>binaryTargets</code> musl + openssl</td></tr>
+    <tr><td>Nginx garde l'ancienne IP de l'API après redémarrage</td><td>Résolveur DNS Docker + variable</td></tr>
+    <tr><td>Double candidature possible depuis l'interface</td><td><code>computed</code> « Déjà postulé » + contrainte unique</td></tr>
+  </table>
+</section>
+
+<section class="slide title">
+  <h1>Démonstration</h1>
+  <p>http://localhost:4200 · http://localhost:3000/api-docs</p>
+  <p style="margin-top:12mm; font-size:15pt; opacity:.9">Perspectives : upload des CV · pagination · notifications email · migrations Prisma · CI GitHub Actions</p>
+  <p style="margin-top:10mm">Merci — questions ?</p>
+</section>
+
+</body>
+</html>
