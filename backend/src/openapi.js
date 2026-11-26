@@ -192,7 +192,7 @@ export const openapi = {
       },
       put: {
         tags: ['Companies'], summary: 'Modifier une entreprise', description: 'Propriétaire ou ADMIN. Mise à jour partielle : seuls les champs envoyés sont modifiés.', security: secured,
-        requestBody: body(ref('CompanyInput')),
+        requestBody: body(ref('CompanyUpdate')),
         responses: { 200: ok('Entreprise modifiée', ref('Company')), 400: E400, 401: E401, 403: E403, 404: E404 },
       },
       delete: {
@@ -224,7 +224,7 @@ export const openapi = {
       },
       put: {
         tags: ['Offers'], summary: 'Modifier une offre', description: 'Propriétaire de l\'entreprise ou ADMIN. Mise à jour partielle.', security: secured,
-        requestBody: body(ref('OfferInput')),
+        requestBody: body(ref('OfferUpdate')),
         responses: { 200: ok('Offre modifiée', ref('Offer')), 400: E400, 401: E401, 403: E403, 404: E404 },
       },
       delete: {
@@ -263,3 +263,12 @@ export const openapi = {
     },
   },
 };
+
+// PUT bodies: same fields as the create schemas, all optional (partial update).
+for (const name of ['Company', 'Offer']) {
+  openapi.components.schemas[`${name}Update`] = {
+    type: 'object',
+    description: 'Mise à jour partielle : seuls les champs envoyés sont modifiés.',
+    properties: openapi.components.schemas[`${name}Input`].properties,
+  };
+}
