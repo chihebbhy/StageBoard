@@ -1,0 +1,123 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { AuthService } from '../../core/auth.service';
+import { ApplicationService } from '../../core/data.services';
+import { Application, ApplicationStatus } from '../../core/models';
+import { StatusChip } from '../../shared/status-chip';
+
+@Component({
+  selector: 'app-application-list',
+  imports: [
+    DatePipe, RouterLink, MatTableModule, MatButtonModule, MatButtonToggleModule,
+    MatIconModule, MatTooltipModule, MatProgressBarModule, StatusChip,
+  ],
+  template: `
+    <div class="page-header">
+      <h1>{{ auth.role() === 'STUDENT' ? 'Mes candidatures' : 'Candidatures reçues' }}</h1>
+      <mat-button-toggle-group [value]="filter()" (change)="filter.set($event.value)" aria-label="Filtrer par statut">
+        <mat-button-toggle value="ALL">Toutes ({{ applications.items().length }})</mat-button-toggle>
+        <mat-button-toggle value="PENDING">En attente</mat-button-toggle>
+        <mat-button-toggle value="ACCEPTED">Acceptées</mat-button-toggle>
+        <mat-button-toggle value="REJECTED">Refusées</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (applications.loading()) { <mat-progress-bar mode="indeterminate" /> }
+
+    <div class="table-wrap">
+      <table mat-table [dataSource]="filtered()">
+        <ng-container matColumnDef="offer">
+          <th mat-header-cell *matHeaderCellDef>Offre</th>
+          <td mat-cell *matCellDef="let a">
+            <a [routerLink]="['/offers', a.offerId]">{{ a.offer?.title }}</a>
+            <div class="sub">{{ a.offer?.company?.name }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="student">
+          <th mat-header-cell *matHeaderCellDef>Candidat</th>
+          <td mat-cell *matCellDef="let a">{{ a.student?.name }}<div class="sub">{{ a.student?.email }}</div></td>
+        </ng-container>
+        <ng-container matColumnDef="documents">
+          <th mat-header-cell *matHeaderCellDef>Dossier</th>
+          <td mat-cell *matCellDef="let a">
+            <a mat-icon-button [href]="a.cvUrl" target="_blank" rel="noopener" matTooltip="Ouvrir le CV" aria-label="Ouvrir le CV"><mat-icon>description</mat-icon></a>
+            <button mat-icon-button [matTooltip]="a.coverLetter" aria-label="Lettre de motivation"><mat-icon>mail</mat-icon></button>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let a">{{ a.createdAt | date: 'shortDate' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let a"><app-status-chip [status]="a.status" /></td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let a" class="row-actions">
+            @switch (auth.role()) {
+              @case ('STUDENT') {
+                @if (a.status === 'PENDING') {
+                  <a mat-icon-button [routerLink]="['/applications', a.id, 'edit']" matTooltip="Modifier" aria-label="Modifier"><mat-icon>edit</mat-icon></a>
+                }
+                <button mat-icon-button (click)="remove(a)" matTooltip="Retirer" aria-label="Retirer"><mat-icon>delete</mat-icon></button>
+              }
+              @case ('COMPANY') {
+                <button mat-button (click)="setStatus(a, 'ACCEPTED')" [disabled]="a.status === 'ACCEPTED'">Accepter</button>
+                <button mat-button class="danger" (click)="setStatus(a, 'REJECTED')" [disabled]="a.status === 'REJECTED'">Refuser</button>
+              }
+              @case ('ADMIN') {
+                <button mat-icon-button (click)="remove(a)" matTooltip="Supprimer" aria-label="Supprimer"><mat-icon>delete</mat-icon></button>
+              }
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+      </table>
+    </div>
+    @if (!applications.loading() && filtered().length === 0) {
+      <p class="empty">Aucune candidature.</p>
+    }
+  `,
+  styles: `
+    .table-wrap { overflow-x: auto; }
+    .sub { font-size: 12px; color: var(--mat-sys-on-surface-variant); }
+    .row-actions { white-space: nowrap; text-align: right; }
+  `,
+})
+export class ApplicationList {
+  protected readonly auth = inject(AuthService);
+  protected readonly applications = inject(ApplicationService);
+
+  protected readonly filter = signal<ApplicationStatus | 'ALL'>('ALL');
+  protected readonly filtered = computed(() => {
+    const f = this.filter();
+    return this.applications.items().filter((a) => f === 'ALL' || a.status === f);
+  });
+  protected readonly columns = computed(() =>
+    this.auth.role() === 'STUDENT'
+      ? ['offer', 'documents', 'date', 'status', 'actions']
+      : ['offer', 'student', 'documents', 'date', 'status', 'actions'],
+  );
+
+  constructor() {
+    this.applications.load();
+  }
+
+  setStatus(application: Application, status: ApplicationStatus): void {
+    this.applications.update(application.id, { status }).subscribe();
+  }
+
+  remove(application: Application): void {
+    if (!confirm('Retirer cette candidature ?')) return;
+    this.applications.remove(application.id).subscribe();
+  }
+}
