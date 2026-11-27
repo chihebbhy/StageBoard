@@ -21,13 +21,13 @@ async function user(email, name, role, profile = {}) {
 await user('admin@jobboard.tn', 'Administrateur', 'ADMIN', { avatarUrl: avatar(68), coverUrl: cover('admin'), bio: 'Modération de la plateforme StageBoard.' });
 
 const students = {
-  sarra: await user('etudiant@jobboard.tn', 'Sarra Ben Ali', 'STUDENT', { avatarUrl: avatar(11), coverUrl: cover('sarra'), bio: 'Étudiante en génie logiciel à l\'INSAT. Angular, Node.js et un faible pour les interfaces soignées.' }),
+  sami: await user('etudiant@jobboard.tn', 'Sami Ben Ali', 'STUDENT', { avatarUrl: avatar(11), coverUrl: cover('sami'), bio: 'Étudiant en génie logiciel à l\'INSAT. Angular, Node.js et un faible pour les interfaces soignées.' }),
   ahmed: await user('ahmed@jobboard.tn', 'Ahmed Trabelsi', 'STUDENT', { avatarUrl: avatar(12), coverUrl: cover('ahmed'), bio: 'Futur ingénieur DevOps. Docker, Kubernetes et automatisation de tout ce qui bouge.' }),
-  yasmine: await user('yasmine@jobboard.tn', 'Yasmine Gharbi', 'STUDENT', { avatarUrl: avatar(14), coverUrl: cover('yasmine'), bio: 'Master data science à Sfax. Python, SQL et visualisation de données.' }),
+  youssef: await user('youssef@jobboard.tn', 'Youssef Gharbi', 'STUDENT', { avatarUrl: avatar(14), coverUrl: cover('youssef'), bio: 'Master data science à Sfax. Python, SQL et visualisation de données.' }),
   mehdi: await user('mehdi@jobboard.tn', 'Mehdi Jaziri', 'STUDENT', { avatarUrl: avatar(13), bio: 'Développeur mobile Flutter, cherche un stage d\'été.' }),
-  ines: await user('ines@jobboard.tn', 'Inès Chaabane', 'STUDENT', { avatarUrl: avatar(52), coverUrl: cover('ines'), bio: 'UI/UX et front-end. Figma le matin, CSS l\'après-midi.' }),
+  ilyes: await user('ilyes@jobboard.tn', 'Ilyes Chaabane', 'STUDENT', { avatarUrl: avatar(52), coverUrl: cover('ilyes'), bio: 'UI/UX et front-end. Figma le matin, CSS l\'après-midi.' }),
   omar: await user('omar@jobboard.tn', 'Omar Hammami', 'STUDENT', { avatarUrl: avatar(56), bio: 'Cybersécurité et réseaux, CTF le week-end.' }),
-  nour: await user('nour@jobboard.tn', 'Nour Ayari', 'STUDENT', { avatarUrl: avatar(57), coverUrl: cover('nour'), bio: 'Double compétence finance et informatique, intéressée par la fintech.' }),
+  nizar: await user('nizar@jobboard.tn', 'Nizar Ayari', 'STUDENT', { avatarUrl: avatar(57), coverUrl: cover('nizar'), bio: 'Double compétence finance et informatique, intéressé par la fintech.' }),
   karim: await user('karim@jobboard.tn', 'Karim Mansouri', 'STUDENT', { avatarUrl: avatar(53), bio: 'Systèmes embarqués et IoT, ENIM Monastir.' }),
 };
 
@@ -103,25 +103,25 @@ for (const { owner: [email, ownerName, img], offers: list, ...info } of companie
 
 // [student, offer title, status, cover letter]
 const applications = [
-  ['sarra', 'Stage PFE – Développeur Angular', 'PENDING', 'Étudiante en génie logiciel, je développe en Angular depuis deux ans et souhaite réaliser mon PFE au sein de TechCorp.'],
+  ['sami', 'Stage PFE – Développeur Angular', 'PENDING', 'Étudiant en génie logiciel, je développe en Angular depuis deux ans et souhaite réaliser mon PFE au sein de TechCorp.'],
   ['ahmed', 'Stage d\'été – DevOps', 'ACCEPTED', 'Passionné par le DevOps, j\'ai déjà automatisé le déploiement de plusieurs projets universitaires avec Docker.'],
   ['ahmed', 'Stage PFE – Ingénieur Kubernetes', 'PENDING', 'Je prépare la certification CKA et j\'administre un cluster k3s personnel : ce PFE correspond exactement à mon projet.'],
-  ['yasmine', 'Stage PFE – Data Scientist', 'PENDING', 'Mon mémoire de master porte sur la prévision de séries temporelles, je serais ravie de l\'appliquer à vos données.'],
-  ['yasmine', 'Stage – Data Engineer', 'ACCEPTED', 'J\'ai construit un pipeline Airflow pour un projet de fin d\'année et je souhaite approfondir le data engineering.'],
-  ['yasmine', 'Stage d\'été – Analyste BI', 'REJECTED', 'Utilisatrice quotidienne de Power BI, je peux rapidement produire des tableaux de bord utiles aux équipes.'],
+  ['youssef', 'Stage PFE – Data Scientist', 'PENDING', 'Mon mémoire de master porte sur la prévision de séries temporelles, je serais ravi de l\'appliquer à vos données.'],
+  ['youssef', 'Stage – Data Engineer', 'ACCEPTED', 'J\'ai construit un pipeline Airflow pour un projet de fin d\'année et je souhaite approfondir le data engineering.'],
+  ['youssef', 'Stage d\'été – Analyste BI', 'REJECTED', 'Utilisateur quotidien de Power BI, je peux rapidement produire des tableaux de bord utiles aux équipes.'],
   ['mehdi', 'Stage – Développeur mobile Flutter', 'PENDING', 'J\'ai publié deux applications Flutter sur le Play Store et je cherche un stage pour progresser en équipe.'],
   ['mehdi', 'Stage – Développeur full-stack', 'REJECTED', 'Curieux du full-stack, je souhaite compléter mes compétences mobiles par Angular et Node.js.'],
-  ['ines', 'Stage – Product Designer', 'ACCEPTED', 'Mon portfolio présente trois études de cas complètes, de la recherche utilisateur au prototype Figma.'],
-  ['ines', 'Stage PFE – Développeur Angular', 'PENDING', 'Front-end et design : je veux construire des interfaces Angular à la fois belles et accessibles.'],
+  ['ilyes', 'Stage – Product Designer', 'ACCEPTED', 'Mon portfolio présente trois études de cas complètes, de la recherche utilisateur au prototype Figma.'],
+  ['ilyes', 'Stage PFE – Développeur Angular', 'PENDING', 'Front-end et design : je veux construire des interfaces Angular à la fois belles et accessibles.'],
   ['omar', 'Stage – Cybersécurité SOC', 'PENDING', 'Classé dans le top 10 national en CTF, je souhaite découvrir le travail d\'un SOC en conditions réelles.'],
   ['omar', 'Stage – Développeur back-end Node.js', 'REJECTED', 'Je m\'intéresse à la sécurité des API et souhaite développer des services Node.js robustes.'],
-  ['nour', 'Stage PFE – Détection de fraude', 'PENDING', 'Ma double formation finance et informatique me permet de comprendre les enjeux métier de la fraude au paiement.'],
-  ['nour', 'Stage PFE – Data Scientist', 'PENDING', 'Je souhaite appliquer mes connaissances en statistiques à des problématiques de prévision concrètes.'],
+  ['nizar', 'Stage PFE – Détection de fraude', 'PENDING', 'Ma double formation finance et informatique me permet de comprendre les enjeux métier de la fraude au paiement.'],
+  ['nizar', 'Stage PFE – Data Scientist', 'PENDING', 'Je souhaite appliquer mes connaissances en statistiques à des problématiques de prévision concrètes.'],
   ['karim', 'Stage PFE – IoT et systèmes embarqués', 'ACCEPTED', 'J\'ai réalisé une station météo connectée ESP32 + MQTT : votre sujet est la suite logique de ce projet.'],
   ['karim', 'Stage – QA et tests automatisés', 'PENDING', 'Rigoureux et méthodique, je souhaite découvrir l\'automatisation des tests dans un contexte critique comme la santé.'],
-  ['sarra', 'Stage – Développeur full-stack', 'PENDING', 'Le suivi énergétique me tient à cœur et ce stage full-stack Angular/Node.js correspond à mon profil.'],
+  ['sami', 'Stage – Développeur full-stack', 'PENDING', 'Le suivi énergétique me tient à cœur et ce stage full-stack Angular/Node.js correspond à mon profil.'],
   ['mehdi', 'Stage d\'été – Support applicatif', 'ACCEPTED', 'Disponible tout l\'été, j\'aime expliquer et documenter les outils que j\'utilise.'],
-  ['ines', 'Stage PFE – Interopérabilité HL7 FHIR', 'REJECTED', 'Intéressée par la santé numérique, je souhaite découvrir les standards d\'interopérabilité.'],
+  ['ilyes', 'Stage PFE – Interopérabilité HL7 FHIR', 'REJECTED', 'Intéressé par la santé numérique, je souhaite découvrir les standards d\'interopérabilité.'],
   ['omar', 'Stage PFE – Ingénieur Kubernetes', 'PENDING', 'La sécurité des clusters Kubernetes est le sujet que je veux approfondir pendant mon PFE.'],
 ];
 

@@ -39,7 +39,7 @@ export const openapi = {
         type: 'object',
         properties: {
           id: { type: 'integer', example: 2 },
-          name: { type: 'string', example: 'Sarra Ben Ali' },
+          name: { type: 'string', example: 'Sami Ben Ali' },
           email: { type: 'string', format: 'email', example: 'etudiant@jobboard.tn' },
           role: ref('Role'),
           avatarUrl: { type: 'string', format: 'uri', nullable: true, description: 'Photo de profil' },
@@ -53,10 +53,10 @@ export const openapi = {
         type: 'object',
         description: 'Mise à jour partielle du profil courant (tous les rôles). Une chaîne vide efface une image.',
         properties: {
-          name: { type: 'string', example: 'Sarra Ben Ali' },
+          name: { type: 'string', example: 'Sami Ben Ali' },
           avatarUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://i.pravatar.cc/300?img=11' },
-          coverUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://picsum.photos/seed/sarra/1200/400' },
-          bio: { type: 'string', nullable: true, maxLength: 500, example: 'Étudiante en génie logiciel, passionnée par le web.' },
+          coverUrl: { type: 'string', format: 'uri', nullable: true, example: 'http://localhost:4200/demo/cover-sami.svg' },
+          bio: { type: 'string', nullable: true, maxLength: 500, example: 'Étudiant en génie logiciel, passionné par le web.' },
         },
       },
       PublicProfile: {
@@ -149,7 +149,7 @@ export const openapi = {
         required: ['offerId', 'coverLetter', 'cvUrl'],
         properties: {
           offerId: { type: 'integer', example: 1 },
-          coverLetter: { type: 'string', example: 'Je suis très motivée par ce stage…' },
+          coverLetter: { type: 'string', example: 'Je suis très motivé par ce stage…' },
           cvUrl: { type: 'string', format: 'uri', example: 'https://drive.example.com/mon-cv.pdf' },
         },
       },
