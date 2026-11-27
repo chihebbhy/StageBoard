@@ -21,19 +21,19 @@ async function user(email, name, role, profile = {}) {
 await user('admin@jobboard.tn', 'Administrateur', 'ADMIN', { avatarUrl: avatar(68), coverUrl: cover('admin'), bio: 'Modération de la plateforme StageBoard.' });
 
 const students = {
-  sarra: await user('etudiant@jobboard.tn', 'Sarra Ben Ali', 'STUDENT', { avatarUrl: avatar(47), coverUrl: cover('sarra'), bio: 'Étudiante en génie logiciel à l\'INSAT. Angular, Node.js et un faible pour les interfaces soignées.' }),
+  sarra: await user('etudiant@jobboard.tn', 'Sarra Ben Ali', 'STUDENT', { avatarUrl: avatar(11), coverUrl: cover('sarra'), bio: 'Étudiante en génie logiciel à l\'INSAT. Angular, Node.js et un faible pour les interfaces soignées.' }),
   ahmed: await user('ahmed@jobboard.tn', 'Ahmed Trabelsi', 'STUDENT', { avatarUrl: avatar(12), coverUrl: cover('ahmed'), bio: 'Futur ingénieur DevOps. Docker, Kubernetes et automatisation de tout ce qui bouge.' }),
-  yasmine: await user('yasmine@jobboard.tn', 'Yasmine Gharbi', 'STUDENT', { avatarUrl: avatar(45), coverUrl: cover('yasmine'), bio: 'Master data science à Sfax. Python, SQL et visualisation de données.' }),
+  yasmine: await user('yasmine@jobboard.tn', 'Yasmine Gharbi', 'STUDENT', { avatarUrl: avatar(14), coverUrl: cover('yasmine'), bio: 'Master data science à Sfax. Python, SQL et visualisation de données.' }),
   mehdi: await user('mehdi@jobboard.tn', 'Mehdi Jaziri', 'STUDENT', { avatarUrl: avatar(13), bio: 'Développeur mobile Flutter, cherche un stage d\'été.' }),
-  ines: await user('ines@jobboard.tn', 'Inès Chaabane', 'STUDENT', { avatarUrl: avatar(44), coverUrl: cover('ines'), bio: 'UI/UX et front-end. Figma le matin, CSS l\'après-midi.' }),
-  omar: await user('omar@jobboard.tn', 'Omar Hammami', 'STUDENT', { avatarUrl: avatar(15), bio: 'Cybersécurité et réseaux, CTF le week-end.' }),
-  nour: await user('nour@jobboard.tn', 'Nour Ayari', 'STUDENT', { avatarUrl: avatar(49), coverUrl: cover('nour'), bio: 'Double compétence finance et informatique, intéressée par la fintech.' }),
+  ines: await user('ines@jobboard.tn', 'Inès Chaabane', 'STUDENT', { avatarUrl: avatar(52), coverUrl: cover('ines'), bio: 'UI/UX et front-end. Figma le matin, CSS l\'après-midi.' }),
+  omar: await user('omar@jobboard.tn', 'Omar Hammami', 'STUDENT', { avatarUrl: avatar(56), bio: 'Cybersécurité et réseaux, CTF le week-end.' }),
+  nour: await user('nour@jobboard.tn', 'Nour Ayari', 'STUDENT', { avatarUrl: avatar(57), coverUrl: cover('nour'), bio: 'Double compétence finance et informatique, intéressée par la fintech.' }),
   karim: await user('karim@jobboard.tn', 'Karim Mansouri', 'STUDENT', { avatarUrl: avatar(53), bio: 'Systèmes embarqués et IoT, ENIM Monastir.' }),
 };
 
 const companies = [
   {
-    owner: ['rh@techcorp.tn', 'RH TechCorp', 32], name: 'TechCorp', city: 'Tunis', sector: 'Logiciel', size: '51-200', foundedYear: 2011,
+    owner: ['rh@techcorp.tn', 'RH TechCorp', 54], name: 'TechCorp', city: 'Tunis', sector: 'Logiciel', size: '51-200', foundedYear: 2011,
     website: 'https://techcorp.example.com', description: 'Éditeur de logiciels spécialisé dans le web et le cloud.\nNos équipes produit construisent des applications SaaS utilisées dans toute l\'Afrique du Nord.',
     offers: [
       { title: 'Stage PFE – Développeur Angular', description: 'Développement d\'un tableau de bord Angular connecté à une API REST : graphiques, filtres, tests unitaires et revue de code en équipe.', location: 'Tunis', durationMonths: 6, stipend: 800, deadline: 21 },
@@ -42,7 +42,7 @@ const companies = [
     ],
   },
   {
-    owner: ['rh@datawave.tn', 'RH DataWave', 33], name: 'DataWave', city: 'Sfax', sector: 'Data & IA', size: '11-50', foundedYear: 2018,
+    owner: ['rh@datawave.tn', 'RH DataWave', 18], name: 'DataWave', city: 'Sfax', sector: 'Data & IA', size: '11-50', foundedYear: 2018,
     website: 'https://datawave.example.com', description: 'Cabinet spécialisé en data engineering et en intelligence artificielle appliquée à l\'industrie.',
     offers: [
       { title: 'Stage PFE – Data Scientist', description: 'Modèles de prévision de la demande à partir de données de ventes : nettoyage, feature engineering, scikit-learn et mise en production.', location: 'Sfax', durationMonths: 6, stipend: 900, deadline: 30 },
@@ -76,7 +76,7 @@ const companies = [
     ],
   },
   {
-    owner: ['rh@medisoft.tn', 'RH MediSoft', 62], name: 'MediSoft', city: 'Ariana', sector: 'Santé', size: '500+', foundedYear: 1998,
+    owner: ['rh@medisoft.tn', 'RH MediSoft', 51], name: 'MediSoft', city: 'Ariana', sector: 'Santé', size: '500+', foundedYear: 1998,
     website: 'https://medisoft.example.com', description: 'Logiciels de gestion hospitalière et dossiers patients informatisés.',
     offers: [
       { title: 'Stage – QA et tests automatisés', description: 'Écriture de tests end-to-end avec Playwright et intégration dans la CI.', location: 'Ariana', durationMonths: 3, stipend: 500, deadline: 20 },

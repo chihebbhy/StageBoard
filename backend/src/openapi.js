@@ -54,7 +54,7 @@ export const openapi = {
         description: 'Mise à jour partielle du profil courant (tous les rôles). Une chaîne vide efface une image.',
         properties: {
           name: { type: 'string', example: 'Sarra Ben Ali' },
-          avatarUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://i.pravatar.cc/300?img=47' },
+          avatarUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://i.pravatar.cc/300?img=11' },
           coverUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://picsum.photos/seed/sarra/1200/400' },
           bio: { type: 'string', nullable: true, maxLength: 500, example: 'Étudiante en génie logiciel, passionnée par le web.' },
         },
