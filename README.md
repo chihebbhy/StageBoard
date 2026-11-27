@@ -50,7 +50,7 @@ Au démarrage, l'API synchronise le schéma de la base puis insère des données
 | STUDENT | `etudiant@jobboard.tn` | `password123` |
 | COMPANY | `rh@techcorp.tn` | `password123` |
 
-Autres comptes (même mot de passe) : étudiants `ahmed@`, `yasmine@`, `mehdi@`, `ines@`, `omar@`, `nour@`, `karim@jobboard.tn` ; entreprises `rh@datawave.tn`, `rh@cloudnova.tn`, `rh@finsmart.tn`, `rh@greenlink.tn`, `rh@medisoft.tn`. Au total : 6 entreprises, 16 offres, 20 candidatures. Les logos et couvertures de démo sont servis par le frontend (`frontend/public/demo`), les photos viennent de pravatar.cc (initiale affichée hors ligne).
+Autres comptes (même mot de passe) : étudiants `ahmed@`, `youssef@`, `mehdi@`, `ilyes@`, `omar@`, `nizar@`, `karim@jobboard.tn` ; entreprises `rh@datawave.tn`, `rh@cloudnova.tn`, `rh@finsmart.tn`, `rh@greenlink.tn`, `rh@medisoft.tn`. Au total : 6 entreprises, 16 offres, 20 candidatures. Les logos et couvertures de démo sont servis par le frontend (`frontend/public/demo`), les photos viennent de pravatar.cc (initiale affichée hors ligne).
 
 Pour repartir d'une base vide : `docker compose down -v`.
 
