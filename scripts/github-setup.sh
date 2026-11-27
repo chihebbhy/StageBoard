@@ -2,10 +2,10 @@
 # Creates the labels, the GitHub Project "Suivi du projet - StageBoard" and one Issue per task.
 # Prerequisites: GitHub CLI (https://cli.github.com), `gh auth login`, then `gh auth refresh -s project`,
 # and the repository already pushed.
-# Usage (Git Bash):  REPO=Angluar-ICE4/nom-prenom-projet-angular ./scripts/github-setup.sh
+# Usage (Git Bash):  REPO=chihebbhy/StageBoard ./scripts/github-setup.sh
 set -euo pipefail
 
-REPO="${REPO:?Set REPO, e.g. REPO=Angluar-ICE4/nom-prenom-projet-angular}"
+REPO="${REPO:?Set REPO, e.g. REPO=chihebbhy/StageBoard}"
 OWNER="${REPO%%/*}"
 DONE_DATE="${DONE_DATE:-$(date +%Y-%m-%d)}"
 # Adjust to your real deadlines before running.
