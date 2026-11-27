@@ -7,17 +7,18 @@ import { AuthService } from '../../core/auth.service';
 import { ApplicationService, OfferService } from '../../core/data.services';
 import { Offer } from '../../core/models';
 import { DeadlinePipe, StipendPipe } from '../../shared/pipes';
+import { Avatar, coverStyle } from '../../shared/avatar';
 
 @Component({
   selector: 'app-offer-detail',
-  imports: [RouterLink, DatePipe, MatButtonModule, MatIconModule, DeadlinePipe, StipendPipe],
+  imports: [RouterLink, DatePipe, MatButtonModule, MatIconModule, DeadlinePipe, StipendPipe, Avatar],
   template: `
     @if (offer(); as offer) {
       <a mat-button routerLink="/offers" class="back"><mat-icon>arrow_back</mat-icon> Toutes les offres</a>
       <article class="panel banner">
-        <div class="banner-strip"></div>
+        <div class="banner-strip" [style.background-image]="cover(offer.company?.coverUrl)"></div>
         <div class="banner-body">
-          <span class="avatar lg" aria-hidden="true">{{ offer.company?.name?.[0] }}</span>
+          <app-avatar [src]="offer.company?.logoUrl" [name]="offer.company?.name" size="lg" />
           <div class="banner-titles">
             <h1>{{ offer.title }}</h1>
             <p><a [routerLink]="['/companies', offer.companyId]">{{ offer.company?.name }}</a> · {{ offer.location }}</p>
@@ -72,6 +73,7 @@ export class OfferDetail {
   private readonly offers = inject(OfferService);
   private readonly router = inject(Router);
 
+  protected readonly cover = coverStyle;
   protected readonly offer = signal<Offer | null>(null);
   protected readonly notFound = signal(false);
   protected readonly expired = computed(() => {

@@ -32,4 +32,12 @@ router.get('/me', authenticate, async (req, res) => {
   res.json(publicUser(user));
 });
 
+// Every role edits its own profile: display name, profile picture, cover image and bio.
+router.put('/me', authenticate, async (req, res) => {
+  const data = pick(req.body, { name: 'string', 'avatarUrl?': 'url', 'coverUrl?': 'url', 'bio?': 'string' }, true);
+  if (data.bio && data.bio.length > 500) throw new HttpError(400, 'La bio ne doit pas dépasser 500 caractères');
+  const user = await prisma.user.update({ where: { id: req.user.id }, data, include: withCompany });
+  res.json(publicUser(user));
+});
+
 export default router;

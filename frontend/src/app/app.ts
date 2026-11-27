@@ -3,13 +3,14 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from './core/auth.service';
+import { Avatar } from './shared/avatar';
 import { Role } from './core/models';
 
 const THEME_KEY = 'jobboard.theme'; // same key as the pre-boot script in index.html
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule, Avatar],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

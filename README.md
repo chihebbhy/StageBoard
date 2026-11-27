@@ -11,10 +11,12 @@ Frontend **Angular 20** (Material), API REST **Node.js / Express** documentée a
 |------|---------------------|
 | Visiteur | Consulter et rechercher les offres et les entreprises |
 | **STUDENT** | Postuler (lettre de motivation + lien CV), modifier une candidature en attente, la retirer, suivre son statut |
-| **COMPANY** | Créer le profil de son entreprise, publier / modifier / supprimer ses offres, accepter ou refuser les candidatures reçues (décision définitive) |
+| **COMPANY** | Créer et personnaliser la page de son entreprise (logo, couverture, secteur, taille, année de création), publier / modifier / supprimer ses offres, accepter ou refuser les candidatures reçues (décision définitive) |
 | **ADMIN** | Tous les droits sur toutes les ressources |
 
 Entités (CRUD complet) : **Company**, **Offer**, **Application** (+ **User** pour l'authentification).
+
+Chaque utilisateur personnalise son **profil** (photo, image de couverture, bio) depuis « Mon profil » ; les entreprises voient le profil public de leurs candidats (sans l'email).
 
 Interface responsive avec **mode sombre** (bouton dans la barre du haut ; suit le réglage du système par défaut, choix mémorisé).
 
@@ -47,6 +49,8 @@ Au démarrage, l'API synchronise le schéma de la base puis insère des données
 | ADMIN | `admin@jobboard.tn` | `password123` |
 | STUDENT | `etudiant@jobboard.tn` | `password123` |
 | COMPANY | `rh@techcorp.tn` | `password123` |
+
+Autres comptes (même mot de passe) : étudiants `ahmed@`, `yasmine@`, `mehdi@`, `ines@`, `omar@`, `nour@`, `karim@jobboard.tn` ; entreprises `rh@datawave.tn`, `rh@cloudnova.tn`, `rh@finsmart.tn`, `rh@greenlink.tn`, `rh@medisoft.tn`. Au total : 6 entreprises, 16 offres, 20 candidatures. Les logos et couvertures de démo sont servis par le frontend (`frontend/public/demo`), les photos viennent de pravatar.cc (initiale affichée hors ligne).
 
 Pour repartir d'une base vide : `docker compose down -v`.
 

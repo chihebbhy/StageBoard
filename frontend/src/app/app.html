@@ -31,11 +31,13 @@
 
     @if (auth.user(); as user) {
       <div class="user">
-        <span class="user-avatar">{{ user.name[0] }}</span>
-        <span class="user-text">
-          <span class="user-name">{{ user.name }}</span>
-          <span class="user-role">{{ roleLabels[user.role] }}</span>
-        </span>
+        <a class="user-link" routerLink="/profile" aria-label="Mon profil">
+          <app-avatar [src]="user.avatarUrl" [name]="user.name" size="sm" round />
+          <span class="user-text">
+            <span class="user-name">{{ user.name }}</span>
+            <span class="user-role">{{ roleLabels[user.role] }}</span>
+          </span>
+        </a>
         <button mat-icon-button (click)="auth.logout()" aria-label="Se déconnecter"><mat-icon>logout</mat-icon></button>
       </div>
     } @else {

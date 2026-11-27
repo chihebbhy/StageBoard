@@ -9,7 +9,7 @@ const fields = {
   title: 'string', description: 'string', location: 'string',
   durationMonths: 'int', 'stipend?': 'int', deadline: 'date',
 };
-const withCompany = { company: { select: { id: true, name: true, city: true, ownerId: true } } };
+const withCompany = { company: { select: { id: true, name: true, city: true, ownerId: true, logoUrl: true, coverUrl: true, sector: true } } };
 
 function checkOffer(data) {
   if (data.durationMonths !== undefined && (data.durationMonths < 1 || data.durationMonths > 12)) {

@@ -4,18 +4,19 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Offer } from '../core/models';
 import { DeadlinePipe, StipendPipe } from './pipes';
+import { Avatar } from './avatar';
 
 const DAY = 24 * 3600 * 1000;
 
 /** Presentational card: receives an offer, emits `remove` — it never calls the API itself. */
 @Component({
   selector: 'app-offer-card',
-  imports: [RouterLink, MatButtonModule, MatIconModule, DeadlinePipe, StipendPipe],
+  imports: [RouterLink, MatButtonModule, MatIconModule, DeadlinePipe, StipendPipe, Avatar],
   template: `
     <article class="panel hover-lift card">
       <div class="head">
         @if (offer.company) {
-          <span class="avatar" aria-hidden="true">{{ offer.company.name[0] }}</span>
+          <app-avatar [src]="offer.company.logoUrl" [name]="offer.company.name" />
         }
         <div class="titles">
           <a class="title" [routerLink]="['/offers', offer.id]">{{ offer.title }}</a>

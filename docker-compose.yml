@@ -22,6 +22,8 @@ services:
       # Dev-only fallback so `docker compose up` works without a .env; set a real secret in .env.
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      # Base URL of the frontend, used by the seed for the demo images in frontend/public/demo
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${FRONTEND_PORT:-4200}}
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:

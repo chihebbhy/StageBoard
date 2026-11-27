@@ -6,10 +6,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CompanyService } from '../../core/data.services';
+import { Avatar } from '../../shared/avatar';
 
 @Component({
   selector: 'app-company-list',
-  imports: [RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule],
+  imports: [RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule, MatProgressBarModule, Avatar],
   template: `
     <div class="page-header">
       <div>
@@ -19,7 +20,7 @@ import { CompanyService } from '../../core/data.services';
     </div>
 
     <mat-form-field class="full">
-      <mat-label>Rechercher une entreprise ou une ville</mat-label>
+      <mat-label>Rechercher une entreprise, une ville ou un secteur</mat-label>
       <mat-icon matPrefix>search</mat-icon>
       <input matInput #q (input)="search.set(q.value)" />
     </mat-form-field>
@@ -29,10 +30,10 @@ import { CompanyService } from '../../core/data.services';
     <div class="grid">
       @for (company of filtered(); track company.id) {
         <a class="panel hover-lift card" [routerLink]="['/companies', company.id]">
-          <span class="avatar lg" aria-hidden="true">{{ company.name[0] }}</span>
+          <app-avatar [src]="company.logoUrl" [name]="company.name" size="lg" />
           <span class="info">
             <strong>{{ company.name }}</strong>
-            <span class="muted"><mat-icon>place</mat-icon>{{ company.city }}</span>
+            <span class="muted"><mat-icon>place</mat-icon>{{ company.city }}@if (company.sector) { · {{ company.sector }} }</span>
           </span>
           <span class="tag">{{ company._count?.offers ?? 0 }} offre(s)</span>
         </a>
@@ -56,7 +57,7 @@ export class CompanyList {
   protected readonly search = signal('');
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.companies.items().filter((c) => !q || `${c.name} ${c.city}`.toLowerCase().includes(q));
+    return this.companies.items().filter((c) => !q || `${c.name} ${c.city} ${c.sector ?? ''}`.toLowerCase().includes(q));
   });
 
   constructor() {

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { AuthResponse, Role, User } from './models';
+import { AuthResponse, ProfileUpdate, PublicProfile, Role, User } from './models';
 
 const TOKEN_KEY = 'jobboard.token';
 const USER_KEY = 'jobboard.user';
@@ -36,6 +36,14 @@ export class AuthService {
   /** Reloads the profile, e.g. after a company account created its company. */
   refreshUser(): void {
     this.http.get<User>('/api/auth/me').subscribe((user) => this.setUser(user));
+  }
+
+  updateProfile(data: ProfileUpdate): Observable<User> {
+    return this.http.put<User>('/api/auth/me', data).pipe(tap((user) => this.setUser(user)));
+  }
+
+  profile(id: number): Observable<PublicProfile> {
+    return this.http.get<PublicProfile>(`/api/users/${id}`);
   }
 
   logout(): void {

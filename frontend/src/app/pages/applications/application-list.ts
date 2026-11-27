@@ -11,12 +11,13 @@ import { AuthService } from '../../core/auth.service';
 import { ApplicationService } from '../../core/data.services';
 import { Application, ApplicationStatus } from '../../core/models';
 import { StatusChip } from '../../shared/status-chip';
+import { Avatar } from '../../shared/avatar';
 
 @Component({
   selector: 'app-application-list',
   imports: [
     DatePipe, RouterLink, MatTableModule, MatButtonModule, MatButtonToggleModule,
-    MatIconModule, MatTooltipModule, MatProgressBarModule, StatusChip,
+    MatIconModule, MatTooltipModule, MatProgressBarModule, StatusChip, Avatar,
   ],
   template: `
     <div class="page-header">
@@ -45,7 +46,12 @@ import { StatusChip } from '../../shared/status-chip';
         </ng-container>
         <ng-container matColumnDef="student">
           <th mat-header-cell *matHeaderCellDef>Candidat</th>
-          <td mat-cell *matCellDef="let a">{{ a.student?.name }}<div class="sub">{{ a.student?.email }}</div></td>
+          <td mat-cell *matCellDef="let a">
+            <a class="person" [routerLink]="['/users', a.studentId]">
+              <app-avatar [src]="a.student?.avatarUrl" [name]="a.student?.name" size="sm" round />
+              <span>{{ a.student?.name }}<div class="sub">{{ a.student?.email }}</div></span>
+            </a>
+          </td>
         </ng-container>
         <ng-container matColumnDef="documents">
           <th mat-header-cell *matHeaderCellDef>Dossier</th>
@@ -96,6 +102,8 @@ import { StatusChip } from '../../shared/status-chip';
   `,
   styles: `
     .table-wrap { overflow-x: auto; padding: 0; }
+    .person { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+    .person:hover span { text-decoration: underline; }
     table { background: transparent; }
     .sub { margin-top: 2px; font-size: 12px; color: var(--mat-sys-on-surface-variant); }
     .row-actions, .mat-column-documents, .mat-column-date { white-space: nowrap; }

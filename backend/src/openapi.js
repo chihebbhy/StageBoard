@@ -42,7 +42,30 @@ export const openapi = {
           name: { type: 'string', example: 'Sarra Ben Ali' },
           email: { type: 'string', format: 'email', example: 'etudiant@jobboard.tn' },
           role: ref('Role'),
+          avatarUrl: { type: 'string', format: 'uri', nullable: true, description: 'Photo de profil' },
+          coverUrl: { type: 'string', format: 'uri', nullable: true, description: 'Image de couverture' },
+          bio: { type: 'string', nullable: true, maxLength: 500 },
           company: { type: 'object', nullable: true, properties: { id: { type: 'integer' }, name: { type: 'string' } } },
+          createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      ProfileUpdate: {
+        type: 'object',
+        description: 'Mise à jour partielle du profil courant (tous les rôles). Une chaîne vide efface une image.',
+        properties: {
+          name: { type: 'string', example: 'Sarra Ben Ali' },
+          avatarUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://i.pravatar.cc/300?img=47' },
+          coverUrl: { type: 'string', format: 'uri', nullable: true, example: 'https://picsum.photos/seed/sarra/1200/400' },
+          bio: { type: 'string', nullable: true, maxLength: 500, example: 'Étudiante en génie logiciel, passionnée par le web.' },
+        },
+      },
+      PublicProfile: {
+        type: 'object',
+        description: 'Profil public : sans email ni mot de passe.',
+        properties: {
+          id: { type: 'integer' }, name: { type: 'string' }, role: ref('Role'),
+          avatarUrl: { type: 'string', nullable: true }, coverUrl: { type: 'string', nullable: true }, bio: { type: 'string', nullable: true },
+          company: { type: 'object', nullable: true, properties: { id: { type: 'integer' }, name: { type: 'string' }, logoUrl: { type: 'string', nullable: true } } },
           createdAt: { type: 'string', format: 'date-time' },
         },
       },
@@ -73,6 +96,11 @@ export const openapi = {
           city: { type: 'string', example: 'Tunis' },
           description: { type: 'string', nullable: true, example: 'Éditeur de logiciels' },
           website: { type: 'string', format: 'uri', nullable: true, example: 'https://techcorp.example.com' },
+          sector: { type: 'string', nullable: true, example: 'Logiciel & SaaS' },
+          size: { type: 'string', nullable: true, enum: ['1-10', '11-50', '51-200', '201-500', '500+'], description: 'Nombre de salariés' },
+          foundedYear: { type: 'integer', nullable: true, minimum: 1800, example: 2012 },
+          logoUrl: { type: 'string', format: 'uri', nullable: true, description: 'Logo' },
+          coverUrl: { type: 'string', format: 'uri', nullable: true, description: 'Image de couverture' },
         },
       },
       Company: {
@@ -170,6 +198,18 @@ export const openapi = {
       get: {
         tags: ['Auth'], summary: 'Profil courant', description: "Renvoie l'utilisateur correspondant au jeton.", security: secured,
         responses: { 200: ok('Utilisateur', ref('User')), 401: E401 },
+      },
+      put: {
+        tags: ['Auth'], summary: 'Modifier son profil', description: 'Tous les rôles : nom, photo de profil, image de couverture, bio.', security: secured,
+        requestBody: body(ref('ProfileUpdate')),
+        responses: { 200: ok('Profil modifié', ref('User')), 400: E400, 401: E401 },
+      },
+    },
+    '/api/users/{id}': {
+      parameters: [idParam("de l'utilisateur")],
+      get: {
+        tags: ['Auth'], summary: 'Profil public', description: 'Profil visible par les utilisateurs connectés (ex. une entreprise consultant un candidat).', security: secured,
+        responses: { 200: ok('Profil', ref('PublicProfile')), 401: E401, 404: E404 },
       },
     },
     '/api/companies': {

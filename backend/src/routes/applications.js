@@ -7,8 +7,8 @@ const router = Router();
 router.use(authenticate);
 
 const include = {
-  offer: { include: { company: { select: { id: true, name: true, ownerId: true } } } },
-  student: { select: { id: true, name: true, email: true } },
+  offer: { include: { company: { select: { id: true, name: true, ownerId: true, logoUrl: true } } } },
+  student: { select: { id: true, name: true, email: true, avatarUrl: true } },
 };
 
 const isStudentOwner = (app, user) => user.role === 'STUDENT' && app.studentId === user.id;

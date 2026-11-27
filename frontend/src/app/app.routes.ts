@@ -22,5 +22,8 @@ export const routes: Routes = [
   { path: 'applications', canActivate: [authGuard], loadComponent: () => import('./pages/applications/application-list').then((m) => m.ApplicationList) },
   { path: 'applications/:applicationId/edit', loadComponent: () => import('./pages/applications/application-form').then((m) => m.ApplicationForm), ...only('STUDENT') },
 
+  { path: 'profile', canActivate: [authGuard], loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfilePage) },
+  { path: 'users/:id', canActivate: [authGuard], loadComponent: () => import('./pages/profile/user-profile').then((m) => m.UserProfile) },
+
   { path: '**', redirectTo: 'offers' },
 ];

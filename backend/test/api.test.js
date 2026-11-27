@@ -28,7 +28,9 @@ test('access rules', { skip: !up && `API not reachable at ${BASE}` }, async (t) 
   const admin = (await call('POST', '/auth/login', null, { email: 'admin@jobboard.tn', password: 'password123' })).body.token;
 
   const coA = await call('POST', '/companies', companyA, { name: 'A Corp', city: 'Tunis' });
-  await call('POST', '/companies', companyB, { name: 'B Corp', city: 'Sfax' });
+  const coB = await call('POST', '/companies', companyB, { name: 'B Corp', city: 'Sfax' });
+  // keep the demo company list clean (users stay: there is no account deletion endpoint)
+  t.after(() => Promise.all([call('DELETE', `/companies/${coA.body.id}`, companyA), call('DELETE', `/companies/${coB.body.id}`, companyB)]));
   const offer = await call('POST', '/offers', companyA, {
     title: 'Stage', description: 'Description du stage', location: 'Tunis',
     durationMonths: 3, deadline: new Date(Date.now() + 7 * 864e5).toISOString(),
@@ -47,6 +49,26 @@ test('access rules', { skip: !up && `API not reachable at ${BASE}` }, async (t) 
   await t.test('a company cannot edit or delete another company', async () => {
     assert.equal((await call('PUT', `/offers/${offerId}`, companyB, { title: 'Piraté' })).status, 403);
     assert.equal((await call('DELETE', `/companies/${coA.body.id}`, companyB)).status, 403);
+  });
+
+  await t.test('every role edits its own profile; the public profile hides the email', async () => {
+    const updated = await call('PUT', '/auth/me', student, { avatarUrl: 'https://img.test/a.png', bio: 'Bonjour' });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.avatarUrl, 'https://img.test/a.png');
+    assert.equal((await call('PUT', '/auth/me', student, { avatarUrl: 'pas-une-url' })).status, 400);
+    assert.equal((await call('PUT', '/auth/me', student, { name: '' })).status, 400);
+    assert.equal((await call('PUT', '/auth/me', null, { bio: 'x' })).status, 401);
+    const pub = await call('GET', `/users/${updated.body.id}`, companyA);
+    assert.equal(pub.body.bio, 'Bonjour');
+    assert.equal(pub.body.email, undefined);
+  });
+
+  await t.test('a company personalises its page', async () => {
+    const res = await call('PUT', `/companies/${coA.body.id}`, companyA, { sector: 'Fintech', size: '11-50', foundedYear: 2015, logoUrl: 'https://img.test/logo.svg' });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.size, '11-50');
+    assert.equal((await call('PUT', `/companies/${coA.body.id}`, companyA, { size: 'énorme' })).status, 400);
+    assert.equal((await call('PUT', `/companies/${coA.body.id}`, companyA, { foundedYear: 3000 })).status, 400);
   });
 
   await t.test('one company per account', async () => {

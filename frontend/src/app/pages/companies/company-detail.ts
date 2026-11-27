@@ -6,24 +6,20 @@ import { AuthService } from '../../core/auth.service';
 import { CompanyService, OfferService } from '../../core/data.services';
 import { Company, Offer } from '../../core/models';
 import { OfferCard } from '../../shared/offer-card';
+import { Avatar, coverStyle } from '../../shared/avatar';
 
 @Component({
   selector: 'app-company-detail',
-  imports: [RouterLink, MatButtonModule, MatIconModule, OfferCard],
+  imports: [RouterLink, MatButtonModule, MatIconModule, OfferCard, Avatar],
   template: `
     @if (company(); as company) {
       <article class="panel banner">
-        <div class="banner-strip"></div>
+        <div class="banner-strip tall" [style.background-image]="cover(company.coverUrl)"></div>
         <div class="banner-body">
-          <span class="avatar lg" aria-hidden="true">{{ company.name[0] }}</span>
+          <app-avatar [src]="company.logoUrl" [name]="company.name" size="xl" />
           <div class="banner-titles">
             <h1>{{ company.name }}</h1>
-            <p>
-              {{ company.city }}
-              @if (company.website) {
-                · <a [href]="company.website" target="_blank" rel="noopener">{{ company.website }}</a>
-              }
-            </p>
+            <p>{{ company.sector || 'Entreprise' }} · {{ company.city }}</p>
           </div>
           @if (auth.canManage(company.ownerId)) {
             <span class="banner-actions">
@@ -32,7 +28,19 @@ import { OfferCard } from '../../shared/offer-card';
             </span>
           }
         </div>
+        <div class="tags facts">
+          <span class="tag"><mat-icon>place</mat-icon>{{ company.city }}</span>
+          @if (company.sector) { <span class="tag"><mat-icon>category</mat-icon>{{ company.sector }}</span> }
+          @if (company.size) { <span class="tag"><mat-icon>groups</mat-icon>{{ company.size }} employés</span> }
+          @if (company.foundedYear) { <span class="tag"><mat-icon>history</mat-icon>Fondée en {{ company.foundedYear }}</span> }
+          @if (company.website) {
+            <a class="tag" [href]="company.website" target="_blank" rel="noopener"><mat-icon>language</mat-icon>{{ host(company.website) }}</a>
+          }
+        </div>
         @if (company.description) { <p class="about">{{ company.description }}</p> }
+        @if (auth.user()?.id === company.ownerId && !company.logoUrl && !company.coverUrl) {
+          <p class="hint"><mat-icon>auto_awesome</mat-icon> Ajoutez un logo, une couverture et votre secteur avec « Modifier » pour rendre la page plus attractive.</p>
+        }
       </article>
 
       <div class="page-header" style="margin-top: 32px">
@@ -55,7 +63,13 @@ import { OfferCard } from '../../shared/offer-card';
       <div class="empty"><mat-icon>domain_disabled</mat-icon><p>Cette entreprise n'existe pas.</p></div>
     }
   `,
-  styles: `.about { margin: 0; padding: 0 28px 24px; line-height: 1.65; color: var(--text-2); white-space: pre-line; }`,
+  styles: `
+    .facts { padding: 0 28px 16px; }
+    .facts .tag { text-decoration: none; }
+    .facts mat-icon { font-size: 16px; width: 16px; height: 16px; }
+    .about { margin: 0; padding: 0 28px 24px; line-height: 1.65; color: var(--text-2); white-space: pre-line; }
+    .hint { display: flex; align-items: center; gap: 8px; margin: 0 28px 24px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
+  `,
 })
 export class CompanyDetail {
   protected readonly auth = inject(AuthService);
@@ -66,6 +80,8 @@ export class CompanyDetail {
   protected readonly company = signal<Company | null>(null);
   protected readonly offers = signal<Offer[]>([]);
   protected readonly notFound = signal(false);
+  protected readonly cover = coverStyle;
+  protected readonly host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
   @Input() set id(value: string) {
     this.companies.get(Number(value)).subscribe({
