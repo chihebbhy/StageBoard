@@ -86,7 +86,8 @@
 <h2>2.2 Besoins fonctionnels</h2>
 <ul>
   <li>Inscription (étudiant ou entreprise), connexion, déconnexion, session persistante.</li>
-  <li>Entreprises : consultation publique ; création, modification et suppression de son entreprise.</li>
+  <li>Profil : chaque utilisateur personnalise sa photo, son image de couverture et sa bio ; les entreprises consultent le profil public de leurs candidats (sans l'email).</li>
+  <li>Entreprises : consultation publique ; création, personnalisation (logo, couverture, secteur, taille, année de création), modification et suppression de son entreprise.</li>
   <li>Offres : consultation et recherche publiques ; publication, modification et suppression par l'entreprise propriétaire.</li>
   <li>Candidatures : dépôt (lettre de motivation + lien CV), suivi du statut, modification tant qu'elle est en attente, retrait ; acceptation ou refus par l'entreprise ; filtre par statut.</li>
 </ul>
@@ -123,10 +124,17 @@ erDiagram
   USER { int id PK
     string email UK
     string password
-    enum role }
+    enum role
+    string avatarUrl
+    string coverUrl
+    string bio }
   COMPANY { int id PK
     string name
     string city
+    string sector
+    string size
+    int foundedYear
+    string logoUrl
     int ownerId FK }
   OFFER { int id PK
     string title
@@ -171,14 +179,15 @@ sequenceDiagram
   <tr><td><code>prisma/schema.prisma</code></td><td>Modèle de données et contraintes</td></tr>
   <tr><td><code>src/auth.js</code></td><td>Middlewares <code>authenticate</code> (vérifie le JWT) et <code>requireRole(...roles)</code></td></tr>
   <tr><td><code>src/http.js</code></td><td>Fonction <code>pick()</code> : liste blanche et validation des champs ; gestion centralisée des erreurs</td></tr>
-  <tr><td><code>src/routes/*.js</code></td><td>Une route par ressource : auth, companies, offers, applications</td></tr>
+  <tr><td><code>src/routes/*.js</code></td><td>Une route par ressource : auth, users, companies, offers, applications</td></tr>
   <tr><td><code>src/openapi.js</code></td><td>Spécification OpenAPI 3, servie par Swagger UI</td></tr>
 </table>
 
 <h2>4.2 Endpoints</h2>
 <table>
   <tr><th>Ressource</th><th>Endpoints</th><th>Accès</th></tr>
-  <tr><td>Auth</td><td><code>POST /register</code>, <code>POST /login</code>, <code>GET /me</code></td><td>public / connecté</td></tr>
+  <tr><td>Auth</td><td><code>POST /register</code>, <code>POST /login</code>, <code>GET /me</code>, <code>PUT /me</code> (profil)</td><td>public / connecté</td></tr>
+  <tr><td>Users</td><td><code>GET /{id}</code> (profil public, sans email)</td><td>connecté</td></tr>
   <tr><td>Companies</td><td><code>GET /</code>, <code>GET /{id}</code>, <code>POST /</code>, <code>PUT /{id}</code>, <code>DELETE /{id}</code></td><td>lecture publique, écriture propriétaire</td></tr>
   <tr><td>Offers</td><td>idem + filtres <code>search</code>, <code>companyId</code></td><td>lecture publique, écriture propriétaire</td></tr>
   <tr><td>Applications</td><td>idem + filtre <code>status</code></td><td>selon le rôle</td></tr>
@@ -287,6 +296,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) =&gt; {
   <figure><img src="../docs/captures/app-candidatures-entreprise.png" /><figcaption>Candidatures reçues (entreprise)</figcaption></figure>
   <figure><img src="../docs/captures/app-nouvelle-offre.png" /><figcaption>Publication d'une offre</figcaption></figure>
   <figure><img src="../docs/captures/app-inscription.png" /><figcaption>Inscription</figcaption></figure>
+  <figure><img src="../docs/captures/app-fiche-entreprise.png" /><figcaption>Fiche entreprise personnalisée</figcaption></figure>
+  <figure><img src="../docs/captures/app-profil.png" /><figcaption>Mon profil (tous les rôles)</figcaption></figure>
 </div>
 
 <h1>6. Tests</h1>
@@ -296,9 +307,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) =&gt; {
   <tr><td><code>shared/offer-card.spec.ts</code></td><td>Composant</td><td>Affichage via <code>@Input</code>, boutons masqués par défaut, émission de <code>@Output remove</code></td></tr>
   <tr><td><code>pages/offers/offer-form.spec.ts</code></td><td>Composant</td><td>La date limite envoyée est la fin du jour choisi</td></tr>
   <tr><td><code>shared/pipes-validators.spec.ts</code></td><td>Pipes, validateurs</td><td>Cas limites : expirée, aujourd'hui, demain ; date passée, invalide ; mots de passe différents</td></tr>
-  <tr><td><code>backend/test/api.test.js</code></td><td>Intégration API</td><td>401 sans jeton, 403 entre entreprises, 409 doublon, statut d'une candidature, suppression par l'admin</td></tr>
+  <tr><td><code>shared/avatar.spec.ts</code></td><td>Composant</td><td>Image affichée, puis initiale si l'image ne se charge pas</td></tr>
+  <tr><td><code>backend/test/api.test.js</code></td><td>Intégration API</td><td>401 sans jeton, 403 entre entreprises, 409 doublon, décision définitive, profil (URL invalide, email masqué), personnalisation de l'entreprise, suppression par l'admin</td></tr>
 </table>
-<p>Résultat : <strong>16 tests Angular</strong> et <strong>12 tests API</strong>, tous au vert.</p>
+<p>Résultat : <strong>18 tests Angular</strong> et <strong>15 tests API</strong>, tous au vert.</p>
 
 <h1>7. Conteneurisation</h1>
 <table>

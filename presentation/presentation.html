@@ -154,7 +154,7 @@ filtered = computed(() =&gt; {
   <div class="cols">
     <img class="shot" src="../docs/swagger-ui.png" />
     <ul style="font-size:15pt">
-      <li>16 endpoints : Auth, Companies, Offers, Applications</li>
+      <li>18 endpoints : Auth, Users, Companies, Offers, Applications</li>
       <li>Chaque endpoint : description, paramètres, corps, schémas, codes 200/201/204/400/401/403/404/409</li>
       <li>Bouton <em>Authorize</em> pour tester avec un JWT</li>
       <li><code>http://localhost:3000/api-docs</code></li>
@@ -171,6 +171,14 @@ filtered = computed(() =&gt; {
 </section>
 
 <section class="slide">
+  <h1>Profils et pages entreprise personnalisés</h1>
+  <div class="cols">
+    <img class="shot" src="../docs/captures/app-fiche-entreprise.png" />
+    <img class="shot" src="../docs/captures/app-profil.png" />
+  </div>
+</section>
+
+<section class="slide">
   <h1>Docker et tests</h1>
   <div class="cols">
     <ul style="font-size:15pt">
@@ -181,8 +189,8 @@ filtered = computed(() =&gt; {
       <li class="big"><code>docker compose up --build</code></li>
     </ul>
     <ul style="font-size:15pt">
-      <li><strong>16 tests Angular</strong> : OfferService (HttpTestingController + signals), OfferCard (@Input/@Output), OfferForm, pipes, validateurs</li>
-      <li><strong>12 tests API</strong> : 401, 403 entre entreprises, 409 doublon, statut, admin</li>
+      <li><strong>18 tests Angular</strong> : OfferService (HttpTestingController + signals), OfferCard (@Input/@Output), OfferForm, Avatar, pipes, validateurs, mode sombre</li>
+      <li><strong>15 tests API</strong> : 401, 403 entre entreprises, 409 doublon, décision définitive, profils, admin</li>
     </ul>
   </div>
 </section>

@@ -13,6 +13,8 @@ Captures de l'application réalisée (données de démonstration du seed).
 | Candidatures reçues (accepter / refuser) | Entreprise | ![](captures/app-candidatures-entreprise.png) |
 | Publication d'une offre (datepicker, validateurs) | Entreprise | ![](captures/app-nouvelle-offre.png) |
 | Fiche entreprise et ses offres | Entreprise | ![](captures/app-fiche-entreprise.png) |
+| Personnalisation de l'entreprise (logo, couverture, secteur, taille) | Entreprise | ![](captures/app-modifier-entreprise.png) |
+| Mon profil (photo, couverture, bio) | Tous | ![](captures/app-profil.png) |
 
 ## Parcours principaux
 
